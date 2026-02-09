@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Đăng ký</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="d-flex justify-content-center align-items-center vh-100 bg-light">
+    <div class="card p-4 shadow" style="width: 400px;">
+        <h3 class="text-center text-success mb-3">Đăng Ký</h3>
+        <form th:action="@{/register}" th:object="${user}" method="post">
+            <div class="mb-3">
+                <input type="text" th:field="*{fullName}" class="form-control" placeholder="Họ và tên" required>
+            </div>
+            <div class="mb-3">
+                <input type="text" th:field="*{address}" class="form-control" placeholder="Địa chỉ">
+            </div>
+            <div class="mb-3">
+                <input type="text" th:field="*{username}" class="form-control" placeholder="Tên đăng nhập" required>
+            </div>
+            <div class="mb-3">
+                <input type="password" th:field="*{password}" class="form-control" placeholder="Mật khẩu" required>
+            </div>
+            <button class="btn btn-success w-100">Đăng Ký</button>
+        </form>
+        <div class="text-center mt-3">
+            <a href="/login">Đã có tài khoản? Đăng nhập</a>
+        </div>
+    </div>
+</body>
+</html>

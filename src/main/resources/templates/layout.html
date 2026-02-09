@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <title layout:title-pattern="$CONTENT_TITLE - WaterSys">Hệ Thống Nước</title>
+    
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+
+    <link href="/css/all.min.css" rel="stylesheet">
+    
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main layout:fragment="content" class="py-4">
+        </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:src="@{/js/jquery-3.7.1.min.js}"></script>
+    
+    <script src="/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

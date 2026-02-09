@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" 
+      layout:decorate="~{layout}"> <head>
+    <title>Trang chủ</title>
+</head>
+<body>
+    <section layout:fragment="content">
+        
+        <div sec:authorize="!isAuthenticated()" class="text-center mt-5">
+            <div class="container hero-banner">
+                <h1 class="display-4 fw-bold">Quản Lý Nước Thông Minh</h1>
+                <p class="lead">Theo dõi chỉ số, tra cứu hóa đơn nhanh chóng và tiện lợi.</p>
+                <a href="/login" class="btn btn-light btn-lg text-primary fw-bold mt-3 shadow">Truy cập ngay</a>
+            </div>
+        </div>
+
+        <div sec:authorize="isAuthenticated()" class="container">
+            <div class="card card-custom">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h4 class="text-primary"><i class="fas fa-file-invoice-dollar me-2"></i>Hóa Đơn Của Tôi</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div th:if="${#lists.isEmpty(myBills)}" class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>Bạn chưa có hóa đơn nào trong hệ thống.
+                    </div>
+                    
+                    <table th:if="${not #lists.isEmpty(myBills)}" class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Kỳ thu</th>
+                                <th>Số cũ (m3)</th>
+                                <th>Số mới (m3)</th>
+                                <th>Tiêu thụ</th>
+                                <th>Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="bill : ${myBills}">
+                                <td>
+                                    <span class="badge bg-primary" th:text="'Tháng ' + ${bill.month} + '/' + ${bill.year}"></span>
+                                </td>
+                                <td th:text="${bill.oldIndex}"></td>
+                                <td th:text="${bill.newIndex}"></td>
+                                <td class="fw-bold text-secondary" th:text="${bill.newIndex - bill.oldIndex} + ' m³'"></td>
+                                <td class="fw-bold text-danger fs-5" th:text="${#numbers.formatDecimal(bill.totalMoney, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>
