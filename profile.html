@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Hồ sơ cá nhân - WaterSys</title>
+</head>
+<body>
+    <section layout:fragment="content">
+        
+        <style>
+            .profile-card {
+                border: none;
+                border-radius: 1.5rem;
+                overflow: hidden;
+                box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+                background-color: #fff;
+            }
+            .profile-cover {
+                background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+                height: 160px;
+                position: relative;
+            }
+            .profile-avatar {
+                width: 130px;
+                height: 130px;
+                border-radius: 50%;
+                border: 6px solid #fff;
+                background: #f8fafc;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 4.5rem;
+                color: var(--accent-color);
+                box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+                position: absolute;
+                bottom: -65px;
+                left: 40px;
+                z-index: 2;
+                transition: transform 0.3s ease;
+            }
+            .profile-avatar:hover {
+                transform: scale(1.05) rotate(5deg);
+            }
+            .profile-body {
+                padding: 85px 40px 40px 40px; 
+            }
+            .info-box {
+                background: #f8fafc;
+                border-radius: 12px;
+                padding: 20px 25px;
+                border-left: 4px solid var(--accent-color);
+                margin-bottom: 20px;
+                transition: all 0.3s ease;
+                height: 100%;
+            }
+            .info-box:hover {
+                background: #ffffff;
+                box-shadow: 0 10px 25px rgba(59, 130, 246, 0.1);
+                transform: translateY(-3px);
+            }
+            .info-label {
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                color: #94a3b8;
+                font-weight: 700;
+                margin-bottom: 8px;
+                display: block;
+            }
+            .info-value {
+                font-size: 1.2rem;
+                font-weight: 700;
+                color: #334155;
+                margin: 0;
+            }
+        </style>
+
+        <div class="mb-4 animate__animated animate__fadeInDown">
+            <a th:href="@{/user/home}" class="btn btn-light border shadow-sm rounded-pill px-4 fw-semibold text-secondary" style="transition: all 0.2s;">
+                <i class="fas fa-arrow-left me-2"></i> Quay lại trang chủ
+            </a>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-9">
+                <div class="card profile-card animate__animated animate__fadeInUp">
+                    
+                    <div class="profile-cover">
+                        <i class="fas fa-water fa-10x text-white opacity-10 position-absolute" style="right: -20px; bottom: -40px;"></i>
+                        <div class="profile-avatar">
+                            <i class="fas fa-user-astronaut"></i>
+                        </div>
+                    </div>
+
+                    <div class="profile-body">
+                        
+                        <div class="mb-5 d-flex justify-content-between align-items-start flex-wrap gap-3">
+                            <div>
+                                <h2 class="fw-bold text-dark mb-1" th:text="${user?.fullName ?: 'Chưa cập nhật tên'}">Nguyễn Văn A</h2>
+                                <p class="text-muted mb-0"><i class="fas fa-id-badge me-2"></i>Thành viên hệ thống WaterSys</p>
+                            </div>
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-4 py-2 fs-6 shadow-sm">
+                                <i class="fas fa-check-circle me-1"></i> Tài khoản hoạt động
+                            </span>
+                        </div>
+
+                        <div class="row g-4 mb-5">
+                            <div class="col-md-6">
+                                <div class="info-box">
+                                    <span class="info-label"><i class="fas fa-user-tag me-2"></i>Tên đăng nhập</span>
+                                    <p class="info-value" th:text="${user?.username ?: 'N/A'}">username123</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-box" style="border-left-color: #10b981;">
+                                    <span class="info-label"><i class="fas fa-shield-alt me-2"></i>Quyền hạn</span>
+                                    <p class="info-value text-success">Khách hàng (USER)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-5 border-secondary opacity-25">
+
+                        <h4 class="fw-bold mb-4 text-primary"><i class="fas fa-user-edit me-2"></i>Cập nhật thông tin & Định mức</h4>
+                        
+                        <form th:action="@{/user/profile/update}" th:object="${user}" method="post">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary small">Họ và tên đầy đủ</label>
+                                    <input type="text" class="form-control form-control-lg bg-light" th:field="*{fullName}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary small">Địa chỉ lắp đặt đồng hồ</label>
+                                    <input type="text" class="form-control form-control-lg bg-light" th:field="*{address}" required>
+                                </div>
+                                
+                                <div class="col-12 mt-4">
+                                    <label class="form-label fw-bold text-secondary small">Đăng ký Định mức nước (m³/tháng)</label>
+                                    <div class="input-group input-group-lg shadow-sm">
+                                        <span class="input-group-text"><i class="fas fa-tint text-primary"></i></span>
+                                        <input type="number" min="0" class="form-control fw-bold" th:field="*{quota}" placeholder="Nhập 0 nếu không đăng ký">
+                                        <span class="input-group-text bg-white fw-bold text-muted">m³</span>
+                                    </div>
+                                    <small class="text-muted mt-2 d-block">
+                                        <i class="fas fa-info-circle me-1 text-primary"></i> 
+                                        Nhập số khối định mức được cấp. Ví dụ: <b class="text-dark">16</b>. (Sử dụng trong định mức giá 7.000đ, vượt định mức giá 15.000đ).
+                                    </small>
+                                </div>
+
+                                <div class="col-12 text-end mt-4">
+                                    <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm fw-bold">
+                                        <i class="fas fa-save me-2"></i> Lưu Thay Đổi
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+</body>
+</html>

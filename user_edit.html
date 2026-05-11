@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/admin_layout}">
+<head>
+    <title>Cập nhật Khách hàng - WaterSys</title>
+</head>
+<body>
+    <section layout:fragment="content">
+        
+        <style>
+            .form-card {
+                border-radius: 1.2rem;
+                border: none;
+                overflow: hidden;
+            }
+            .section-title {
+                font-size: 0.9rem;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                color: #64748b;
+                font-weight: 700;
+                margin-bottom: 1rem;
+                padding-bottom: 0.5rem;
+                border-bottom: 2px dashed #e2e8f0;
+            }
+            .input-group-text {
+                background-color: #f8fafc;
+                color: #64748b;
+                border-right: none;
+            }
+            .form-control, .form-select {
+                border-left: none;
+            }
+            .form-control:focus, .form-select:focus {
+                box-shadow: none;
+                border-color: var(--admin-accent);
+            }
+            .input-group:focus-within {
+                box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.15);
+                border-radius: 0.375rem;
+            }
+            .input-group:focus-within .input-group-text,
+            .input-group:focus-within .form-control,
+            .input-group:focus-within .form-select {
+                border-color: var(--admin-accent);
+                color: var(--admin-accent);
+            }
+            .input-readonly {
+                background-color: #f1f5f9 !important;
+                cursor: not-allowed;
+                font-weight: 600;
+                color: #475569;
+            }
+        </style>
+
+        <div class="d-sm-flex align-items-center justify-content-between mb-4 animate__animated animate__fadeInDown">
+            <h1 class="h3 mb-0 text-gray-800 fw-bold"><i class="fas fa-user-edit text-primary me-2"></i>Chỉnh sửa thông tin</h1>
+            <a th:href="@{/admin/users}" class="btn btn-light border shadow-sm rounded-pill px-4 mt-3 mt-sm-0 fw-semibold text-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Quay lại danh sách
+            </a>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-xl-9">
+                <div class="card shadow-sm form-card animate__animated animate__fadeInUp animate__delay-1s">
+                    <div class="card-header bg-white py-3 border-bottom d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                            <i class="fas fa-user-cog"></i>
+                        </div>
+                        <h6 class="m-0 font-weight-bold text-primary">Cập nhật hồ sơ khách hàng <span class="text-danger" th:text="'#' + ${user.id}"></span></h6>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5">
+                        <form th:action="@{/admin/users/update}" th:object="${user}" method="post">
+                            <input type="hidden" th:field="*{id}" />
+
+                            <div class="row g-5">
+                                <div class="col-lg-6">
+                                    <div class="section-title"><i class="fas fa-shield-alt me-2"></i>Tài khoản & Phân quyền</div>
+
+                                    <div class="mb-4">
+                                        <label class="form-label small fw-bold text-secondary">Tên đăng nhập</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fas fa-user-lock"></i></span>
+                                            <input type="text" class="form-control input-readonly" th:field="*{username}" readonly />
+                                        </div>
+                                        <small class="text-muted mt-1 d-block"><i class="fas fa-info-circle me-1"></i>Tên đăng nhập không thể thay đổi.</small>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label class="form-label small fw-bold text-secondary">Vai trò (Role)</label>
+                                        <div class="input-group shadow-sm">
+                                            <span class="input-group-text"><i class="fas fa-user-tag"></i></span>
+                                            <select class="form-select fw-semibold" th:field="*{role}">
+                                                <option value="USER">Khách hàng (USER)</option>
+                                                <option value="ADMIN">Quản trị viên (ADMIN)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold text-secondary">Định mức nước (m³/tháng)</label>
+                                        <div class="input-group shadow-sm">
+                                            <span class="input-group-text"><i class="fas fa-file-contract"></i></span>
+                                            <input type="number" min="0" class="form-control fw-semibold" th:field="*{quota}" placeholder="0 = Không có định mức" />
+                                            <span class="input-group-text fw-bold">m³</span>
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+
+                                <div class="col-lg-6">
+                                    <div class="section-title"><i class="fas fa-id-card me-2"></i>Thông tin cá nhân</div>
+
+                                    <div class="mb-4">
+                                        <label class="form-label small fw-bold text-secondary">Họ và tên đầy đủ <span class="text-danger">*</span></label>
+                                        <div class="input-group shadow-sm">
+                                            <span class="input-group-text"><i class="fas fa-signature"></i></span>
+                                            <input type="text" class="form-control fw-semibold" th:field="*{fullName}" required placeholder="Nhập tên khách hàng..." />
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold text-secondary">Địa chỉ lắp đặt</label>
+                                        <div class="input-group shadow-sm">
+                                            <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                                            <input type="text" class="form-control" th:field="*{address}" placeholder="Số nhà, đường, phường/xã..." />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4 opacity-10" />
+
+                            <div class="text-end">
+                                <button type="reset" class="btn btn-light border rounded-pill px-4 me-2 fw-semibold text-secondary">
+                                    <i class="fas fa-undo me-1"></i> Khôi phục gốc
+                                </button>
+                                <button type="submit" class="btn btn-primary rounded-pill px-5 fw-bold shadow-sm" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); border: none;">
+                                    <i class="fas fa-save me-2"></i> Lưu Cập Nhật
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Trang Chủ - Tổng quan Khách hàng</title>
+    
+    <style>
+        /* CSS CHO THẺ CARD ĐẸP (Giữ nguyên thiết kế xuất sắc của bạn) */
+        .dashboard-card {
+            position: relative;
+            background: #fff;
+            border-radius: 1rem;
+            overflow: hidden; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border: none;
+            height: 100%;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        /* Dải màu bên trái */
+        .border-left-danger { border-left: 5px solid #ef4444; }
+        .border-left-warning { border-left: 5px solid #f59e0b; }
+        .border-left-success { border-left: 5px solid #10b981; }
+
+        .card-content {
+            padding: 25px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .text-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .text-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #334155;
+        }
+
+        /* ICON KHỔNG LỒ LÀM NỀN */
+        .icon-bg {
+            position: absolute;
+            right: -10px;
+            bottom: -15px;
+            font-size: 6rem;
+            opacity: 0.1; 
+            transform: rotate(-15deg);
+            z-index: 1;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .dashboard-card:hover .icon-bg {
+            transform: rotate(0deg) scale(1.15); 
+            opacity: 0.2;
+        }
+
+        /* Màu chữ custom */
+        .text-danger-custom { color: #ef4444; }
+        .text-warning-custom { color: #f59e0b; }
+        .text-success-custom { color: #10b981; }
+        
+        /* Table hover mượt mà */
+        .table-custom-hover tbody tr { transition: all 0.2s; }
+        .table-custom-hover tbody tr:hover { background-color: #f8fafc; transform: scale(1.01); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body>
+    <section layout:fragment="content">
+        
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 animate__animated animate__fadeInDown">
+            <div>
+                <h3 class="text-dark fw-bold m-0">
+                    <i class="fas fa-home text-primary me-2"></i> Tổng quan tài khoản
+                </h3>
+                <p class="text-muted mt-1 mb-0">Xin chào, <b class="text-primary" th:text="${user.fullName}">Khách hàng</b>! Chúc bạn một ngày tốt lành.</p>
+            </div>
+            <div class="bg-white px-4 py-2 rounded-pill shadow-sm text-muted small fw-bold mt-3 mt-md-0 border">
+                <i class="far fa-calendar-alt text-primary me-2"></i>
+                Hôm nay: <span class="text-dark" th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy')}"></span>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            
+            <div class="col-md-4 animate__animated animate__fadeInUp animate__delay-1s">
+                <div class="card dashboard-card border-left-danger">
+                    <div class="card-content">
+                        <div class="text-label text-danger-custom">Tổng dư nợ cần thanh toán</div>
+                        <div class="text-value">
+                            <span th:text="${#numbers.formatDecimal(totalDebt, 0, 'COMMA', 0, 'POINT')}">0</span>
+                            <span style="font-size: 1.2rem; color: #94a3b8;">VNĐ</span>
+                        </div>
+                    </div>
+                    <i class="fas fa-money-bill-wave icon-bg text-danger-custom"></i>
+                </div>
+            </div>
+
+            <div class="col-md-4 animate__animated animate__fadeInUp animate__delay-2s">
+                <div class="card dashboard-card border-left-warning">
+                    <div class="card-content">
+                        <div class="text-label text-warning-custom">Hóa đơn nợ</div>
+                        <div class="text-value">
+                            <span th:text="${unpaidCount}">0</span>
+                            <span style="font-size: 1.2rem; color: #94a3b8;">hóa đơn</span>
+                        </div>
+                    </div>
+                    <i class="fas fa-file-invoice-dollar icon-bg text-warning-custom"></i>
+                </div>
+            </div>
+
+            <div class="col-md-4 animate__animated animate__fadeInUp animate__delay-3s">
+                <div class="card dashboard-card border-left-success">
+                    <div class="card-content">
+                        <div class="text-label text-success-custom">Địa chỉ đồng hồ nước</div>
+                        <div class="text-value text-truncate" style="font-size: 1.1rem; line-height: 1.8rem;" 
+                             th:title="${user.address}" th:text="${user.address}">
+                            Đang cập nhật...
+                        </div>
+                    </div>
+                    <i class="fas fa-map-marked-alt icon-bg text-success-custom"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 animate__animated animate__fadeInUp animate__delay-4s">
+            <div class="card-header bg-white py-3 border-0">
+                <h5 class="m-0 fw-bold" style="color: #1e293b;">
+                    <i class="fas fa-clipboard-list text-primary me-2"></i> Danh sách cần thanh toán
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                
+                <div th:if="${#lists.isEmpty(unpaidBills)}" class="text-center py-5">
+                    <div class="d-inline-block bg-light rounded-circle p-4 mb-3 animate__animated animate__bounceIn">
+                        <img src="https://cdn-icons-png.flaticon.com/512/4315/4315285.png" width="80" alt="No debt">
+                    </div>
+                    <h5 class="text-success fw-bold">Tuyệt vời! Bạn không nợ xu nào.</h5>
+                    <p class="text-muted">Mọi hóa đơn của bạn đều đã được thanh toán đầy đủ.</p>
+                </div>
+
+                <div th:unless="${#lists.isEmpty(unpaidBills)}" class="table-responsive">
+                    <table class="table table-custom-hover align-middle mb-0">
+                        <thead style="background-color: #f8fafc;">
+                            <tr class="text-center text-uppercase small fw-bold text-slate-500">
+                                <th class="py-3 ps-4">Kỳ thu</th>
+                                <th>Chỉ số (Cũ ➔ Mới)</th>
+                                <th>Tiêu thụ</th>
+                                <th class="text-end pe-5">Thành tiền</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="bill : ${unpaidBills}">
+                                <td class="ps-4 fw-bold text-primary">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary bg-opacity-10 rounded p-2 me-3">
+                                            <i class="far fa-calendar-alt fa-lg text-primary"></i>
+                                        </div>
+                                        <div>
+                                            Tháng <span th:text="${bill.month} + '/' + ${bill.year}"></span>
+                                            <div class="small text-muted fw-normal" th:text="'ID: #' + ${bill.id}"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center text-muted">
+                                    <span th:text="${bill.oldIndex}"></span> 
+                                    <i class="fas fa-arrow-right text-black-50 mx-1"></i> 
+                                    <span th:text="${bill.newIndex}"></span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info rounded-pill px-3 py-2 fw-bold" style="font-size: 0.85rem;">
+                                        <i class="fas fa-tint me-1"></i> <span th:text="${bill.newIndex - bill.oldIndex}"></span> m³
+                                    </span>
+                                </td>
+                                <td class="text-end pe-5 fw-bold text-danger fs-5">
+                                    <span th:text="${#numbers.formatDecimal(bill.totalMoney, 0, 'COMMA', 0, 'POINT')}"></span> đ
+                                </td>
+                                <td class="text-center pe-3">
+                                    <a th:href="@{/user/pay-bill/{id}(id=${bill.id})}" class="btn btn-primary rounded-pill px-4 shadow-sm" style="transition: transform 0.2s;">
+                                        Thanh toán <i class="fas fa-arrow-right ms-1"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+            </div>
+        </div>
+        
+    </section>
+</body>
+</html> 

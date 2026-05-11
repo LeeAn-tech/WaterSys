@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Thanh toán hóa đơn - WaterSys</title>
+</head>
+<body>
+    <section layout:fragment="content" class="container-fluid py-4">
+        
+        <style>
+            .receipt-card {
+                border: none;
+                border-top: 5px solid var(--primary); /* Dùng màu hệ thống Bootstrap */
+                border-radius: 12px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+                background-color: #fff;
+            }
+            .receipt-header {
+                border-bottom: 2px dashed #cbd5e1;
+                padding-bottom: 20px;
+                margin-bottom: 20px;
+            }
+            .qr-card {
+                border-radius: 12px;
+                border: 2px solid #e2e8f0;
+                background: linear-gradient(to bottom, #ffffff, #f8fafc);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            }
+            .qr-image-wrapper {
+                padding: 15px;
+                background: white;
+                border-radius: 15px;
+                display: inline-block;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+                border: 1px solid #f1f5f9;
+            }
+            .table-receipt td {
+                padding: 12px 0;
+                border-bottom: 1px solid #f1f5f9;
+                color: #475569;
+            }
+            .table-receipt tr:last-child td {
+                border-bottom: none;
+            }
+            .btn-confirm {
+                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+                color: white;
+                border: none;
+                border-radius: 50px;
+                padding: 14px;
+                font-weight: 700;
+                letter-spacing: 0.5px;
+                transition: all 0.3s ease;
+            }
+            .btn-confirm:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+                color: white;
+            }
+        </style>
+
+        <div class="mb-4 animate__animated animate__fadeInDown">
+            <a th:href="@{/user/bills}" class="btn btn-light border shadow-sm rounded-pill px-4 fw-semibold text-secondary" style="transition: all 0.2s;">
+                <i class="fas fa-arrow-left me-2"></i> Quay lại danh sách
+            </a>
+        </div>
+
+        <div class="row justify-content-center g-4">
+            <div class="col-xl-6 col-lg-7 animate__animated animate__fadeInLeft">
+                <div class="card receipt-card">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="receipt-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <h4 class="fw-bold text-dark mb-1">HÓA ĐƠN TIỀN NƯỚC</h4>
+                                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">
+                                    Kỳ thu: Tháng <span th:text="${bill.month} + '/' + ${bill.year}"></span>
+                                </span>
+                            </div>
+                            <div class="text-end text-muted small">
+                                <div>Mã HĐ: <b class="text-dark" th:text="'#' + ${bill.id}"></b></div>
+                                <div>Ngày tạo: <span th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy')}"></span></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-light rounded-3 p-3 mb-4 border">
+                            <div class="row mb-2">
+                                <div class="col-sm-4 text-muted small fw-semibold">Khách hàng:</div>
+                                <div class="col-sm-8 fw-bold text-dark text-uppercase" th:text="${bill.fullName}">TÊN KHÁCH HÀNG</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-4 text-muted small fw-semibold">Mã tài khoản:</div>
+                                <div class="col-sm-8 text-secondary fw-semibold" th:text="${bill.username}">username</div>
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold text-secondary mb-3"><i class="fas fa-list-ul me-2"></i>Chi tiết sử dụng</h6>
+                        <table class="table table-borderless table-receipt w-100 mb-4">
+                            <tbody>
+                                <tr>
+                                    <td>Chỉ số đầu kỳ</td>
+                                    <td class="text-end fw-semibold text-secondary" th:text="${bill.oldIndex}">0</td>
+                                </tr>
+                                <tr>
+                                    <td>Chỉ số cuối kỳ</td>
+                                    <td class="text-end fw-semibold text-dark" th:text="${bill.newIndex}">0</td>
+                                </tr>
+                                <tr style="background-color: #f0fdf4; border-radius: 8px;">
+                                    <td class="fw-bold text-success ps-3 rounded-start">Khối lượng tiêu thụ</td>
+                                    <td class="text-end fw-bold text-success pe-3 rounded-end fs-5">
+                                        <span th:text="${bill.newIndex - bill.oldIndex}">0</span> m³
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="text-muted small pb-0 pt-3 text-center">
+                                        <i class="fas fa-info-circle me-1 text-primary"></i> <i>Thành tiền đã bao gồm thuế VAT và Phí BVMT.</i>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="d-flex justify-content-between align-items-center p-3 rounded-3 shadow-sm" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white;">
+                            <span class="fs-5 fw-bold text-uppercase">Tổng thanh toán</span>
+                            <span class="fs-3 fw-bold text-warning">
+                                <span th:text="${#numbers.formatDecimal(bill.totalMoney, 0, 'COMMA', 0, 'POINT')}"></span> đ
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-4 col-lg-5 animate__animated animate__fadeInRight animate__delay-1s">
+                <div class="card qr-card p-4 text-center h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="fw-bold text-dark mb-2">Quét mã để thanh toán</h5>
+                        <p class="text-muted small mb-4">Sử dụng App Ngân hàng hoặc Ví điện tử (MoMo, ZaloPay)</p>
+                        
+                        <div class="qr-image-wrapper mb-4 animate__animated animate__pulse animate__infinite animate__slower">
+                            <img th:src="@{/images/VIETQR.png}" alt="VietQR" class="img-fluid" style="max-width: 200px;">
+                        </div>
+
+                        <div class="alert alert-warning text-start border-warning bg-warning bg-opacity-10 mb-4 rounded-3 shadow-sm">
+                            <h6 class="alert-heading fw-bold text-warning-emphasis mb-2"><i class="fas fa-exclamation-triangle me-2"></i>Nội dung chuyển khoản:</h6>
+                            <ul class="mb-0 small text-warning-emphasis ps-3">
+                                <li class="mb-1">Ghi đúng lời nhắn: <b class="text-danger bg-white border border-danger px-2 py-1 rounded d-inline-block mt-1 mb-1" th:text="'THANHTOAN ' + ${bill.id}"></b></li>
+                                <li>Nhập đúng số tiền: <b class="text-danger" th:text="${#numbers.formatDecimal(bill.totalMoney, 0, 'COMMA', 0, 'POINT')} + ' đ'"></b></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/user/bills/pay/confirm}" method="post" id="paymentForm" class="mt-auto">
+                        <input type="hidden" name="billId" th:value="${bill.id}">
+                        <button type="submit" id="btnSubmitPayment" class="btn btn-confirm w-100 text-uppercase d-flex justify-content-center align-items-center">
+                            <i class="fas fa-check-circle fs-5 me-2"></i> Tôi đã chuyển khoản xong
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.getElementById('paymentForm').addEventListener('submit', function() {
+                var btn = document.getElementById('btnSubmitPayment');
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin fs-5 me-2"></i> Đang xử lý...';
+                btn.classList.add('disabled');
+                btn.style.pointerEvents = 'none';
+            });
+        </script>
+    </section>
+</body>
+</html>

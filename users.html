@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/admin_layout}">
+<head>
+    <title>Quản lý khách hàng - WaterSys</title>
+</head>
+<body>
+    <section layout:fragment="content">
+        
+        <style>
+            .search-card {
+                border-radius: 1rem;
+                background: linear-gradient(to right, #ffffff, #f8fafc);
+                border-left: 4px solid var(--admin-accent);
+            }
+            .table-card {
+                border-radius: 1.2rem;
+                overflow: hidden;
+                border: none;
+            }
+            .table-hover tbody tr {
+                transition: all 0.2s ease;
+            }
+            .table-hover tbody tr:hover {
+                background-color: #f1f5f9;
+                transform: scale(1.005);
+                box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            }
+            .avatar-img {
+                border: 2px solid #e2e8f0;
+                padding: 2px;
+                background: white;
+                transition: transform 0.3s ease;
+            }
+            .table-hover tbody tr:hover .avatar-img {
+                transform: scale(1.1) rotate(5deg);
+                border-color: var(--admin-accent);
+            }
+            .btn-action {
+                transition: all 0.2s;
+            }
+            .btn-action:hover {
+                transform: translateY(-2px);
+            }
+            .pagination .page-link {
+                border-radius: 8px;
+                margin: 0 4px;
+                border: none;
+                color: #475569;
+                font-weight: 500;
+            }
+            .pagination .page-item.active .page-link {
+                background-color: var(--admin-accent);
+                color: white;
+                box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+            }
+        </style>
+
+        <div class="d-sm-flex align-items-center justify-content-between mb-4 animate__animated animate__fadeInDown">
+            <h1 class="h3 mb-0 text-gray-800 fw-bold"><i class="fas fa-users-cog text-primary me-2"></i>Danh Sách Khách Hàng</h1>
+            <a th:href="@{/admin/users/add}" class="btn btn-primary shadow-sm rounded-pill px-4 mt-3 mt-sm-0 fw-bold" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); border: none;">
+                <i class="fas fa-user-plus me-2"></i>Thêm Khách Hàng Mới
+            </a>
+        </div>
+
+        <div class="card shadow-sm mb-4 border-0 search-card animate__animated animate__fadeInUp">
+            <div class="card-body p-4">
+                <form th:action="@{/admin/users}" method="get" class="row g-3 align-items-center">
+                    <div class="col-md-6 col-lg-5">
+                        <div class="input-group input-group-lg shadow-sm" style="border-radius: 12px; overflow: hidden;">
+                            <span class="input-group-text bg-white border-0"><i class="fas fa-search text-primary"></i></span>
+                            <input type="text" name="keyword" class="form-control border-0 ps-1 bg-white" 
+                                   placeholder="Nhập tên, tài khoản hoặc ID..." th:value="${keyword}" style="box-shadow: none;">
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-lg-2">
+                        <button type="submit" class="btn btn-dark w-100 btn-lg rounded-3 fw-bold shadow-sm">
+                            Tìm kiếm
+                        </button>
+                    </div>
+                    <div class="col-md-3 col-lg-2" th:if="${keyword != null and keyword != ''}">
+                        <a th:href="@{/admin/users}" class="btn btn-light border w-100 btn-lg rounded-3 text-secondary fw-bold shadow-sm">
+                            <i class="fas fa-redo-alt me-1"></i> Xóa lọc
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4 table-card animate__animated animate__fadeInUp animate__delay-1s">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead style="background-color: #f8fafc;">
+                            <tr class="text-secondary small text-uppercase fw-bold">
+                                <th class="ps-4 py-3">Hồ sơ khách hàng</th>
+                                <th>Tên đăng nhập</th>
+                                <th>Địa chỉ</th>
+                                <th class="text-center">Phân quyền</th>
+                                <th class="text-center pe-4">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(users)}">
+                                <td colspan="5" class="text-center py-5">
+                                    <div class="d-inline-block bg-light rounded-circle p-4 mb-3">
+                                        <i class="fas fa-user-slash fa-3x text-muted opacity-50"></i>
+                                    </div>
+                                    <h5 class="text-secondary fw-bold">Không tìm thấy dữ liệu</h5>
+                                    <p class="text-muted">Không có khách hàng nào khớp với tìm kiếm của bạn.</p>
+                                </td>
+                            </tr>
+
+                            <tr th:each="user : ${users}">
+                                <td class="ps-4 py-3">
+                                    <div class="d-flex align-items-center">
+                                        <img th:src="@{'https://ui-avatars.com/api/?name=' + ${user.fullName ?: 'User'} + '&background=ebf4ff&color=3b82f6&bold=true'}" 
+                                             class="rounded-circle me-3 avatar-img" width="45" height="45" alt="Avatar">
+                                        <div>
+                                            <div class="fw-bold text-dark fs-6" th:text="${user.fullName ?: 'Chưa có tên'}">Tên Khách</div>
+                                            <div class="small text-muted d-flex align-items-center mt-1">
+                                                <span class="badge bg-light text-secondary border me-2" th:text="'ID: #' + ${user.id}">#1</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                
+                                <td>
+                                    <div class="d-inline-flex align-items-center bg-light rounded px-2 py-1 border">
+                                        <i class="fas fa-at text-muted me-1 small"></i>
+                                        <span class="fw-semibold text-primary" th:text="${user.username}">user123</span>
+                                    </div>
+                                </td>
+                                
+                                <td style="max-width: 250px;">
+                                    <div class="text-truncate text-secondary" th:title="${user.address}" th:text="${user.address ?: 'Chưa cập nhật'}">
+                                        Hà Nội
+                                    </div>
+                                </td>
+                                
+                                <td class="text-center">
+                                    <span th:if="${user.role == 'ADMIN'}" class="badge bg-danger bg-opacity-10 text-danger border border-danger rounded-pill px-3 py-2">
+                                        <i class="fas fa-user-shield me-1"></i> Quản trị viên
+                                    </span>
+                                    <span th:if="${user.role == 'USER'}" class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-2">
+                                        <i class="fas fa-user me-1"></i> Khách hàng
+                                    </span>
+                                </td>
+
+                                <td class="text-center pe-4">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a th:href="@{/admin/users/edit/{id}(id=${user.id})}" class="btn btn-light btn-sm border text-primary btn-action shadow-sm rounded-3 px-3" title="Chỉnh sửa">
+                                            <i class="fas fa-pen"></i>
+                                        </a>
+                                        
+                                        <button type="button" class="btn btn-light btn-sm border text-danger btn-action shadow-sm rounded-3 px-3" 
+                                                th:data-id="${user.id}"
+                                                th:data-name="${user.fullName ?: 'Khách hàng'}"
+                                                onclick="showDeleteModal(this.getAttribute('data-id'), this.getAttribute('data-name'))"
+                                                title="Xóa tài khoản">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center py-3 border-top-0" 
+                 th:if="${totalPages > 1}">
+                <small class="text-muted fw-semibold">Trang <span class="text-primary" th:text="${currentPage}"></span> / <span th:text="${totalPages}"></span></small>
+                <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm m-0">
+                        <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                            <a class="page-link shadow-sm" th:href="@{/admin/users(page=${currentPage - 1}, keyword=${keyword})}"><i class="fas fa-chevron-left"></i></a>
+                        </li>
+                        <li class="page-item active">
+                            <span class="page-link shadow-sm" th:text="${currentPage}">1</span>
+                        </li>
+                        <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                            <a class="page-link shadow-sm" th:href="@{/admin/users(page=${currentPage + 1}, keyword=${keyword})}"><i class="fas fa-chevron-right"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+
+        <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg" style="border-radius: 1.2rem;">
+                    <div class="modal-header border-0 pb-0">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center pb-4 pt-0">
+                        <div class="d-inline-block bg-danger bg-opacity-10 text-danger rounded-circle p-4 mb-4 mt-2">
+                            <i class="fas fa-exclamation-triangle fa-3x"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Xác nhận xóa tài khoản?</h4>
+                        <p class="text-muted mb-4">Bạn đang chuẩn bị xóa toàn bộ dữ liệu của khách hàng <br><b id="deleteUsername" class="text-dark fs-5"></b>.</p>
+                        <div class="alert alert-warning text-start small border-0 bg-warning bg-opacity-10 rounded-3">
+                            <i class="fas fa-info-circle me-1"></i> <b>Lưu ý:</b> Hành động này không thể hoàn tác. Toàn bộ hóa đơn tiền nước liên quan đến tài khoản này cũng sẽ bị xóa sạch khỏi hệ thống.
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 d-flex justify-content-center bg-light" style="border-radius: 0 0 1.2rem 1.2rem;">
+                        <button type="button" class="btn btn-light border fw-bold px-4 rounded-pill shadow-sm" data-bs-dismiss="modal">Hủy bỏ</button>
+                        <a id="btnConfirmDelete" href="#" class="btn btn-danger fw-bold px-4 rounded-pill shadow-sm">Tiến hành Xóa</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function showDeleteModal(id, fullName) {
+                document.getElementById('deleteUsername').innerText = fullName;
+                document.getElementById('btnConfirmDelete').href = '/admin/users/delete/' + id;
+                
+                var modalElement = document.getElementById('deleteModal');
+                document.body.appendChild(modalElement); 
+                var myModal = new bootstrap.Modal(modalElement);
+                myModal.show();
+            }
+        </script>
+
+    </section>
+</body>
+</html>

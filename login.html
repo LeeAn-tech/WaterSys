@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - WaterSys</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        /* Định nghĩa biến màu sắc độc lập cho trang Đăng nhập */
+        :root {
+            --primary-color: #0f172a;
+            --accent-color: #3b82f6;
+        }
+
+        body {
+            background-color: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Đẩy container lên 100vh để căn giữa hoàn hảo trên toàn màn hình */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 20px;
+        }
+
+        .login-card {
+            border: none;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            background: #ffffff;
+            width: 100%;
+        }
+
+        .login-card-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            border-bottom: 5px solid #93c5fd;
+            position: relative;
+        }
+
+        .login-card-body {
+            padding: 3rem 2.5rem;
+        }
+
+        /* Style cho input group hiện đại */
+        .input-group-text {
+            background-color: #f8fafc;
+            border-right: none;
+            color: #94a3b8;
+        }
+        .form-control {
+            border-left: none;
+            background-color: #f8fafc;
+        }
+        .form-control:focus {
+            box-shadow: none;
+            border-color: #dee2e6;
+            background-color: #ffffff;
+        }
+        .input-group:focus-within {
+            box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.15);
+            border-radius: 0.375rem;
+        }
+        .input-group:focus-within .input-group-text,
+        .input-group:focus-within .form-control {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            background-color: #ffffff;
+        }
+
+        .btn-login {
+            background: var(--accent-color);
+            border: none;
+            border-radius: 50px;
+            padding: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+        .btn-login:hover {
+            background: #2563eb;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Nút quay về trang chủ (Góc trên bên trái) */
+        .btn-back-home {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        .btn-back-home:hover {
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4">
+            
+            <div class="card login-card animate__animated animate__zoomIn">
+                
+                <div class="login-card-header">
+                    <a th:href="@{/}" class="btn-back-home"><i class="fas fa-arrow-left me-1"></i> Trang chủ</a>
+
+                    <i class="fas fa-tint fa-3x mb-3 animate__animated animate__bounceIn animate__delay-1s" style="color: #bfdbfe;"></i>
+                    <h3 class="fw-bold mb-1">WaterSys</h3>
+                    <p class="mb-0 text-light opacity-75">Cổng thông tin khách hàng</p>
+                </div>
+
+                <div class="login-card-body">
+                    
+                    <h5 class="text-center fw-bold text-dark mb-4">ĐĂNG NHẬP HỆ THỐNG</h5>
+
+                    <form th:action="@{/login}" method="post">
+                        
+                        <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show animate__animated animate__shakeX" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i> Sai tên đăng nhập hoặc mật khẩu!
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+
+                        <div th:if="${param.logout}" class="alert alert-info alert-dismissible fade show animate__animated animate__fadeInDown" role="alert">
+                            <i class="fas fa-info-circle me-2"></i> Bạn đã đăng xuất an toàn.
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+
+                        <div th:if="${success}" class="alert alert-success alert-dismissible fade show animate__animated animate__fadeInDown" role="alert">
+                            <i class="fas fa-check-circle me-2"></i> <span th:text="${success}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-secondary small">Tên đăng nhập</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                <input type="text" name="username" class="form-control form-control-lg" placeholder="Nhập tài khoản..." required autofocus>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-secondary small">Mật khẩu</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                <input type="password" name="password" class="form-control form-control-lg" placeholder="Nhập mật khẩu..." required>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="remember-me" id="rememberMe">
+                                <label class="form-check-label small text-muted" for="rememberMe" style="cursor: pointer;">
+                                    Ghi nhớ tôi
+                                </label>
+                            </div>
+                            <a th:href="@{/forgot-password}" class="small text-decoration-none fw-semibold" style="color: var(--accent-color);">Quên mật khẩu?</a>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-login w-100 text-uppercase shadow-sm">
+                            Đăng nhập <i class="fas fa-sign-in-alt ms-2"></i>
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted small mb-0">Chưa có tài khoản? 
+                            <a th:href="@{/register}" class="text-decoration-none fw-bold" style="color: var(--accent-color);">Đăng ký ngay</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

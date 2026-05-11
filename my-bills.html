@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Hóa đơn của tôi - WaterSys</title>
+</head>
+<body>
+    <section layout:fragment="content">
+        
+        <style>
+            .bill-card {
+                border: none;
+                border-radius: 1.2rem;
+                overflow: hidden;
+            }
+            /* Hiệu ứng nổi bồng bềnh khi rê chuột vào từng dòng của bảng */
+            .table-custom tbody tr { 
+                transition: all 0.25s ease; 
+            }
+            .table-custom tbody tr:hover { 
+                background-color: #f8fafc; 
+                transform: scale(1.01); 
+                box-shadow: 0 4px 10px rgba(0,0,0,0.05); 
+                z-index: 10;
+                position: relative;
+            }
+            .badge-custom {
+                font-weight: 600;
+                letter-spacing: 0.5px;
+                padding: 0.5em 1em;
+            }
+        </style>
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 animate__animated animate__fadeInDown">
+            <div>
+                <h3 class="text-dark fw-bold m-0">
+                    <i class="fas fa-file-invoice text-primary me-2"></i> Danh sách hóa đơn
+                </h3>
+                <p class="text-muted mt-1 mb-0">Quản lý và theo dõi toàn bộ hóa đơn tiền nước của bạn.</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm bill-card animate__animated animate__fadeInUp animate__delay-1s">
+            <div class="card-body p-0">
+                
+                <div th:if="${#lists.isEmpty(bills)}" class="text-center py-5 animate__animated animate__fadeIn">
+                    <div class="d-inline-block bg-light rounded-circle p-4 mb-3">
+                        <i class="fas fa-box-open fa-3x text-muted opacity-50"></i>
+                    </div>
+                    <h5 class="text-secondary fw-bold">Chưa có dữ liệu</h5>
+                    <p class="text-muted">Bạn chưa có hóa đơn nước nào được ghi nhận trong hệ thống.</p>
+                </div>
+
+                <div th:unless="${#lists.isEmpty(bills)}" class="table-responsive">
+                    <table class="table table-custom align-middle mb-0">
+                        <thead style="background-color: #f1f5f9;">
+                            <tr class="text-center text-uppercase small fw-bold text-slate-500">
+                                <th class="py-3 ps-4 text-start">Kỳ hóa đơn</th>
+                                <th>Chỉ số (Cũ ➔ Mới)</th>
+                                <th>Tiêu thụ</th>
+                                <th class="text-end">Tổng tiền</th>
+                                <th>Trạng thái</th>
+                                <th class="pe-4">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="bill : ${bills}">
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary bg-opacity-10 rounded p-2 me-3">
+                                            <i class="fas fa-calendar-check fa-lg text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <span class="fw-bold text-dark" th:text="'Tháng ' + ${bill.month} + '/' + ${bill.year}"></span>
+                                            <div class="small text-muted" th:text="'Mã HĐ: #' + ${bill.id}"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                
+                                <td class="text-center text-muted">
+                                    <span th:text="${bill.oldIndex}"></span> 
+                                    <i class="fas fa-long-arrow-alt-right text-black-50 mx-1"></i> 
+                                    <span class="fw-bold text-dark" th:text="${bill.newIndex}"></span>
+                                </td>
+                                
+                                <td class="text-center">
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info rounded-pill px-3 py-2 fw-bold">
+                                        <i class="fas fa-tint me-1"></i> <span th:text="${bill.newIndex - bill.oldIndex}"></span> m³
+                                    </span>
+                                </td>
+                                
+                                <td class="text-end fw-bold text-danger fs-5">
+                                    <span th:text="${#numbers.formatDecimal(bill.totalMoney, 0, 'COMMA', 0, 'POINT')}"></span> đ
+                                </td>
+                                
+                                <td class="text-center" th:with="st=${#strings.toString(bill.paymentStatus)}">
+                                    <span th:if="${st == '1' or st == 'PAID' or st == 'true'}" class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                                        <i class="fas fa-check-circle me-1"></i> Đã thanh toán
+                                    </span>
+                                    <span th:if="${st == '0' or st == 'UNPAID' or st == 'false' or st == null}" class="badge bg-warning bg-opacity-10 text-warning-emphasis border border-warning rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                                        <i class="fas fa-clock me-1"></i> Chờ thanh toán
+                                    </span>
+                                </td>
+
+                                <td class="text-center pe-4" th:with="st=${#strings.toString(bill.paymentStatus)}">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        
+                                        <a th:if="${st == '0' or st == 'UNPAID' or st == 'false' or st == null}"
+                                        th:href="@{/user/pay-bill/{id}(id=${bill.id})}" 
+                                        class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm"
+                                        style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); border: none;">
+                                            <i class="fas fa-credit-card me-1"></i> Thanh toán
+                                        </a>
+                                        
+                                        <a th:href="@{/user/bill-detail/{id}(id=${bill.id})}" 
+                                        class="btn btn-light btn-sm border text-secondary rounded-pill px-3 shadow-sm">
+                                            <i class="fas fa-eye me-1"></i> Chi tiết
+                                        </a>
+                                        
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+            </div>
+        </div>
+        
+    </section>
+</body>
+</html>

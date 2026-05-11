@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/admin_layout}">
+<head>
+    <title>Quản trị - WaterSys</title>
+</head>
+<body>
+    <section layout:fragment="content">
+        
+        <style>
+            .card-stats {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+                border-radius: 12px;
+                border: none;
+            }
+            .card-stats:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+            }
+            .table-admin tbody tr {
+                transition: background-color 0.2s ease;
+            }
+            .table-admin tbody tr:hover {
+                background-color: #f8fafc;
+            }
+            .btn-action {
+                transition: transform 0.2s ease;
+            }
+            .btn-action:hover {
+                transform: scale(1.15);
+            }
+            /* Định dạng cột Hành động (Action) cố định độ rộng để không bị vỡ Layout */
+            .action-column {
+                min-width: 140px;
+            }
+        </style>
+
+        <div class="d-sm-flex align-items-center justify-content-between mb-4 animate__animated animate__fadeInDown">
+            <h1 class="h3 mb-0 text-gray-800 fw-bold"><i class="fas fa-chart-pie text-primary me-2"></i>Tổng quan hệ thống</h1>
+        </div>
+
+        <div class="row mb-4">
+            
+            <div class="col-xl-3 col-md-6 mb-4 animate__animated animate__fadeInUp animate__delay-1s">
+                <div class="card border-left-primary shadow-sm h-100 py-2 card-stats">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs fw-bold text-primary text-uppercase mb-1">Tổng Khách Hàng</div>
+                                <div class="h5 mb-0 fw-bold text-gray-800" th:text="${users != null ? users.size() : 0}">2</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-users fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4 animate__animated animate__fadeInUp animate__delay-2s">
+                <div class="card border-left-success shadow-sm h-100 py-2 card-stats">
+                    <div class="card-body">
+                         <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs fw-bold text-success text-uppercase mb-1">Doanh thu dự kiến</div>
+                                <div class="h5 mb-0 fw-bold text-gray-800" th:text="${totalRevenue != null ? #numbers.formatDecimal(totalRevenue, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">450.000 đ</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <div class="row">
+
+            <div class="col-lg-8 animate__animated animate__fadeInLeft animate__delay-3s">
+                <div class="card shadow-sm mb-4" style="border-radius: 12px; border: none;">
+                    
+                    <div class="card-header py-3 d-flex justify-content-between align-items-center bg-white" style="border-bottom: 1px solid #f1f5f9;">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            <i class="fas fa-list me-2"></i>Danh sách hộ dùng nước
+                        </h6>
+                        <div>
+                            <a th:href="@{/admin/users/add}" class="btn btn-sm btn-success shadow-sm me-2 rounded-pill px-3">
+                                <i class="fas fa-plus me-1"></i> Thêm Khách
+                            </a>
+                            <a th:href="@{/admin/users/export}" class="btn btn-outline-success btn-sm shadow-sm fw-bold px-3">
+                                <i class="fas fa-file-excel me-1"></i> Xuất Excel
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-admin align-middle mb-0">
+                                <thead style="background-color: #f8fafc;">
+                                    <tr class="text-uppercase small fw-bold text-secondary">
+                                        <th class="ps-4 py-3">ID</th>
+                                        <th>Chủ hộ</th>
+                                        <th>Địa chỉ</th>
+                                        <th class="text-center action-column pe-4">Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:if="${#lists.isEmpty(users)}">
+                                        <td colspan="4" class="text-center py-4 text-muted">Chưa có dữ liệu khách hàng.</td>
+                                    </tr>
+                                    <tr th:each="u : ${users}">
+                                        <td class="fw-bold text-primary ps-4" th:text="'#' + ${u.id}"></td>
+                                        <td>
+                                            <div class="fw-bold text-dark" th:text="${u.fullName}"></div>
+                                            <div class="small text-muted d-flex align-items-center mt-1">
+                                                <i class="fas fa-user-circle me-1 opacity-50"></i>
+                                                <span th:text="${u.username}"></span>
+                                                <span th:if="${u.role == 'ADMIN'}" class="badge bg-danger bg-opacity-10 text-danger border border-danger ms-2" style="font-size: 0.65rem;">ADMIN</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="text-secondary small" th:text="${u.address ?: 'Chưa cập nhật'}"></span>
+                                        </td>
+                                        
+                                        <td class="text-center pe-4">
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <a th:href="@{/admin/create-bill/{id}(id=${u.id})}" class="btn btn-outline-primary btn-sm btn-action d-flex justify-content-center align-items-center" style="width: 32px; height: 32px; border-radius: 8px;" title="Ghi nước tháng này">
+                                                    <i class="fas fa-pen"></i>
+                                                </a>
+                                                <a th:href="@{/admin/users/edit/{id}(id=${u.id})}" class="btn btn-outline-warning btn-sm btn-action d-flex justify-content-center align-items-center" style="width: 32px; height: 32px; border-radius: 8px;" title="Chỉnh sửa thông tin">
+                                                    <i class="fas fa-user-edit"></i>
+                                                </a>
+                                                <a th:href="@{/admin/users/delete/{id}(id=${u.id})}" 
+                                                   class="btn btn-outline-danger btn-sm btn-action d-flex justify-content-center align-items-center" style="width: 32px; height: 32px; border-radius: 8px;"
+                                                   onclick="return confirm('Bạn có chắc chắn muốn xóa khách hàng này? Mọi hóa đơn liên quan cũng sẽ bị xóa!');" title="Xóa tài khoản">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                        
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 animate__animated animate__fadeInRight animate__delay-3s">
+                <div class="card shadow-sm mb-4" style="border-radius: 12px; border: none;">
+                    <div class="card-header py-3 bg-white" style="border-bottom: 1px solid #f1f5f9;">
+                        <h6 class="m-0 font-weight-bold text-warning">
+                            <i class="fas fa-history me-2"></i>Hóa đơn vừa chốt
+                        </h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="p-3">
+                            <div th:if="${#lists.isEmpty(bills)}" class="text-center text-muted small py-3">
+                                <i class="fas fa-file-invoice fa-2x mb-2 opacity-25"></i><br>
+                                Chưa có hóa đơn nào được lập.
+                            </div>
+
+                            <div th:each="b : ${bills}" class="d-flex align-items-center border-bottom pb-3 mb-3" style="transition: transform 0.2s ease;">
+                                <div class="me-3">
+                                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                                        <i class="fas fa-tint"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="fw-bold text-dark" style="font-size: 0.95rem;" th:text="${b.fullName}">Tên KH</div>
+                                        <span class="badge bg-light text-secondary border small" th:text="'T' + ${b.month} + '/' + ${b.year}"></span>
+                                    </div>
+                                    <div class="text-success fw-bold mt-1" th:text="'+ ' + ${#numbers.formatDecimal(b.totalMoney, 0, 'COMMA', 0, 'POINT')} + ' đ'"></div>
+                                </div>
+                            </div>
+                            
+                        </div>
+                        
+                        <div class="text-center p-2 border-top bg-light" style="border-radius: 0 0 12px 12px;" th:unless="${#lists.isEmpty(bills)}">
+                            <a th:href="@{/admin/bills}" class="text-primary fw-bold text-decoration-none small">
+                                Xem tất cả hóa đơn <i class="fas fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div> 
+    </section>
+</body>
+</html>

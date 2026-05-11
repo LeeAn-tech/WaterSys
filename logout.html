@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng xuất thành công - WaterSys</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --primary-color: #0f172a;
+            --accent-color: #3b82f6;
+        }
+
+        body {
+            background-color: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .logout-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 20px;
+        }
+
+        .logout-card {
+            border: none;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            background: #ffffff;
+            width: 100%;
+        }
+
+        .logout-card-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #64748b 100%);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            border-bottom: 5px solid #94a3b8;
+        }
+
+        .logout-card-body {
+            padding: 3rem 2.5rem;
+            text-align: center;
+        }
+
+        .countdown-box {
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 0.75rem;
+            padding: 15px;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .countdown-number {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--accent-color);
+        }
+
+        .btn-custom {
+            border-radius: 50px;
+            padding: 12px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="logout-container">
+        <div class="col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4">
+            
+            <div class="card logout-card animate__animated animate__fadeInDown">
+                
+                <div class="logout-card-header">
+                    <i class="fas fa-hand-paper fa-3x mb-3 animate__animated animate__wobble animate__delay-1s" style="color: #e2e8f0;"></i>
+                    <h3 class="fw-bold mb-1">TẠM BIỆT!</h3>
+                    <p class="mb-0 text-light opacity-75">Phiên đăng nhập đã kết thúc an toàn</p>
+                </div>
+
+                <div class="logout-card-body">
+                    
+                    <h5 class="fw-bold text-dark mb-3">Đăng xuất thành công</h5>
+                    <p class="text-muted mb-4 small">
+                        Cảm ơn bạn đã sử dụng cổng thanh toán hóa đơn nước <b>WaterSys</b>. Toàn bộ thông tin phiên làm việc của bạn đã được xóa bỏ an toàn để bảo mật.
+                    </p>
+                    
+                    <div class="countdown-box mb-4 animate__animated animate__pulse animate__infinite">
+                        Tự động chuyển về trang chủ sau 
+                        <span id="countdown" class="countdown-number mx-1">5</span> giây...
+                    </div>
+
+                    <div class="d-grid gap-3">
+                        <a th:href="@{/login}" class="btn btn-primary btn-custom shadow-sm">
+                            <i class="fas fa-sign-in-alt me-2"></i> Đăng nhập lại
+                        </a>
+                        <a th:href="@{/}" class="btn btn-light border btn-custom text-muted">
+                            <i class="fas fa-home me-2"></i> Về trang chủ
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            let seconds = 5;
+            const countdownEl = document.getElementById('countdown');
+            
+            const timer = setInterval(() => {
+                seconds--;
+                countdownEl.textContent = seconds;
+                
+                if (seconds <= 0) {
+                    clearInterval(timer);
+                    window.location.href = "/"; 
+                }
+            }, 1000);
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

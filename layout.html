@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title layout:title-pattern="$CONTENT_TITLE - WaterManagement">Hệ Thống Thu Tiền Nước</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <style>
+        :root { 
+            --primary-color: #0f172a; 
+            --accent-color: #3b82f6;  
+        }
+        
+        body { 
+            background-color: #f4f7f6; /* Nền xám nhạt nhẹ nhàng */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* ================= TOP NAVBAR HIỆN ĐẠI ================= */
+        .modern-topbar {
+            background: linear-gradient(90deg, var(--primary-color) 0%, #1e293b 100%);
+            padding: 12px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand .water-drop {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-5px);}
+            60% {transform: translateY(-3px);}
+        }
+
+        /* Định dạng các nút Menu */
+        .modern-topbar .navbar-nav .nav-item {
+            margin: 0 5px;
+        }
+
+        .modern-topbar .navbar-nav .nav-link {
+            color: #cbd5e1;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 10px 22px;
+            border-radius: 50px; /* Nút bo tròn hình viên thuốc */
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .modern-topbar .navbar-nav .nav-link:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        /* Nút menu đang được chọn (Active) */
+        .modern-topbar .navbar-nav .nav-link.active {
+            color: #ffffff;
+            background: var(--accent-color);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        /* ================= TÙY CHỈNH NÚT TÀI KHOẢN (USER DROPDOWN) ================= */
+        .user-dropdown-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            padding: 6px 20px 6px 6px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .user-dropdown-toggle:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .dropdown-menu {
+            margin-top: 15px !important; 
+            border-radius: 12px;         
+            padding: 10px 0;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+        }
+        
+        /* Mũi tên trỏ lên của menu thả xuống */
+        .dropdown-menu::before {
+            content: '';
+            position: absolute;
+            top: -6px; right: 25px;
+            width: 12px; height: 12px;
+            background: #fff;
+            transform: rotate(45deg);
+            border-left: 1px solid rgba(0,0,0,0.05);
+            border-top: 1px solid rgba(0,0,0,0.05);
+            z-index: 0;
+        }
+        
+        .dropdown-item {
+            position: relative;
+            z-index: 1;
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        /* ================= KHUNG CHỨA NỘI DUNG (MAIN CONTENT) ================= */
+        .main-content-wrapper {
+            padding: 30px;
+            min-height: calc(100vh - 80px);
+            max-width: 1400px; /* Giới hạn độ rộng tối đa để giao diện không bị bè ngang trên màn siêu lớn */
+            margin: 0 auto;
+        }
+
+        /* Sửa biểu tượng menu di động (Hamburger icon) thành màu trắng */
+        .navbar-toggler {
+            border: none;
+            box-shadow: none !important;
+        }
+        .navbar-toggler-icon {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-xl modern-topbar sticky-top animate__animated animate__fadeInDown">
+        <div class="container-fluid px-4">
+            
+            <a class="navbar-brand d-flex align-items-center" th:href="@{/}">
+                <i class="fas fa-tint text-info water-drop fa-lg me-2"></i>
+                <span class="fw-bold text-white fs-4" style="letter-spacing: 1px;">WaterSys</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNavBar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="topNavBar">
+                
+                <ul class="navbar-nav mx-auto mb-2 mb-xl-0 mt-3 mt-xl-0 text-center">
+                    
+                    <th:block sec:authorize="hasRole('ADMIN')">
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activePage == 'dashboard' ? 'active' : ''}" th:href="@{/admin/dashboard}">
+                                <i class="fas fa-chart-pie"></i> Tổng quan
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activePage == 'users' ? 'active' : ''}" th:href="@{/admin/users}">
+                                <i class="fas fa-users"></i> Khách hàng
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activePage == 'create_bill' ? 'active' : ''}" th:href="@{/admin/bills/create}">
+                                <i class="fas fa-pen-nib"></i> Ghi chỉ số
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activePage == 'bills' ? 'active' : ''}" th:href="@{/admin/bills}">
+                                <i class="fas fa-file-invoice-dollar"></i> Quản lý Hóa đơn
+                            </a>
+                        </li>
+                    </th:block>
+
+                    <th:block sec:authorize="hasRole('USER')">
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activePage == 'home' ? 'active' : ''}" th:href="@{/user/home}">
+                                <i class="fas fa-home"></i> Bảng điều khiển
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activePage == 'my-bills' ? 'active' : ''}" th:href="@{/user/bills}">
+                                <i class="fas fa-file-invoice"></i> Hóa đơn của tôi
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activePage == 'history' ? 'active' : ''}" th:href="@{/user/history}">
+                                <i class="fas fa-history"></i> Lịch sử thanh toán
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${activePage == 'support' ? 'active' : ''}" th:href="@{/user/support}">
+                                <i class="fas fa-headset"></i> Hỗ trợ
+                            </a>
+                        </li>
+                    </th:block>
+                </ul>
+
+                <div class="d-flex justify-content-center align-items-center mt-3 mt-xl-0">
+                    <div class="dropdown">
+                        <a class="nav-link dropdown-toggle fw-bold text-white d-flex align-items-center user-dropdown-toggle text-decoration-none" href="#" role="button" data-bs-toggle="dropdown">
+                            <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-2" style="width: 34px; height: 34px;">
+                                <i class="fas fa-user small"></i>
+                            </div>
+                            <span sec:authentication="name" class="me-1">Tài khoản</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 animate__animated animate__zoomIn animate__faster">
+                            <li>
+                                <a class="dropdown-item" sec:authorize="hasRole('ADMIN')" th:href="@{/admin/profile}">
+                                    <i class="fas fa-id-badge me-2 text-primary"></i> Hồ sơ của tôi
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" sec:authorize="hasRole('USER')" th:href="@{/user/profile}">
+                                    <i class="fas fa-id-badge me-2 text-primary"></i> Hồ sơ của tôi
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider opacity-10"></li>
+                            <li>
+                                <a class="dropdown-item text-danger fw-bold" th:href="@{/logout}">
+                                    <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất an toàn
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content-wrapper animate__animated animate__fadeInUp animate__delay-1s">
+        <div layout:fragment="content"></div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

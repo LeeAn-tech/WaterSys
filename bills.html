@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/admin_layout}">
+<head>
+    <title>Quản lý Hóa đơn - WaterSys</title>
+</head>
+<body>
+    <section layout:fragment="content">
+        
+        <style>
+            .search-card {
+                border-radius: 1rem;
+                background: linear-gradient(to right, #ffffff, #f8fafc);
+                border-left: 4px solid var(--admin-accent);
+            }
+            .table-card {
+                border-radius: 1.2rem;
+                overflow: hidden;
+                border: none;
+            }
+            .table-hover tbody tr {
+                transition: all 0.2s ease;
+            }
+            .table-hover tbody tr:hover {
+                background-color: #f1f5f9;
+                transform: scale(1.005);
+                box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            }
+            .btn-action {
+                transition: all 0.2s;
+            }
+            .btn-action:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            }
+            /* Phân trang */
+            .pagination .page-link {
+                border-radius: 8px;
+                margin: 0 4px;
+                border: none;
+                color: #475569;
+                font-weight: 500;
+            }
+            .pagination .page-item.active .page-link {
+                background-color: var(--admin-accent);
+                color: white;
+                box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+            }
+        </style>
+
+        <div class="d-sm-flex align-items-center justify-content-between mb-4 animate__animated animate__fadeInDown">
+            <h1 class="h3 mb-0 text-gray-800 fw-bold"><i class="fas fa-file-invoice-dollar text-primary me-2"></i>Quản Lý Hóa Đơn Nước</h1>
+            <a th:href="@{/admin/bills/create}" class="btn btn-primary shadow-sm rounded-pill px-4 mt-3 mt-sm-0 fw-bold" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none;">
+                <i class="fas fa-plus-circle me-2"></i>Ghi chỉ số nước (Tạo HĐ)
+            </a>
+        </div>
+
+        <div class="card shadow-sm mb-4 border-0 search-card animate__animated animate__fadeInUp">
+            <div class="card-body p-4">
+                <form th:action="@{/admin/bills}" method="get" class="row g-3 align-items-center">
+                    <div class="col-md-5 col-lg-4">
+                        <div class="input-group input-group-lg shadow-sm" style="border-radius: 12px; overflow: hidden;">
+                            <span class="input-group-text bg-white border-0"><i class="fas fa-search text-primary"></i></span>
+                            <input type="text" name="keyword" class="form-control border-0 ps-1 bg-white" 
+                                   placeholder="Tìm theo Mã HĐ, Tên khách..." th:value="${keyword}" style="box-shadow: none;">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3 col-lg-2">
+                        <select name="month" class="form-select form-select-lg border-0 shadow-sm" style="border-radius: 12px; height: 100%;">
+                            <option value="">Tất cả các tháng</option>
+                            <option value="1" th:selected="${param.month == '1'}">Tháng 1</option>
+                            <option value="2" th:selected="${param.month == '2'}">Tháng 2</option>
+                            <option value="3" th:selected="${param.month == '3'}">Tháng 3</option>
+                            <option value="4" th:selected="${param.month == '4'}">Tháng 4</option>
+                            </select>
+                    </div>
+
+                    <div class="col-md-2 col-lg-2">
+                        <button type="submit" class="btn btn-dark w-100 btn-lg rounded-3 fw-bold shadow-sm">
+                            <i class="fas fa-filter me-1"></i> Lọc
+                        </button>
+                    </div>
+                    <div class="col-md-2 col-lg-2" th:if="${keyword != null or param.month != null}">
+                        <a th:href="@{/admin/bills}" class="btn btn-light border w-100 btn-lg rounded-3 text-secondary fw-bold shadow-sm">
+                            <i class="fas fa-redo-alt me-1"></i> Xóa lọc
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4 table-card animate__animated animate__fadeInUp animate__delay-1s">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead style="background-color: #f8fafc;">
+                            <tr class="text-secondary small text-uppercase fw-bold">
+                                <th class="ps-4 py-3">Kỳ / Khách hàng</th>
+                                <th class="text-center">Chỉ số (Cũ ➔ Mới)</th>
+                                <th class="text-center">Tiêu thụ</th>
+                                <th class="text-end pe-4">Tổng tiền</th>
+                                <th class="text-center">Trạng thái</th>
+                                <th class="text-center pe-4">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(bills)}">
+                                <td colspan="6" class="text-center py-5">
+                                    <div class="d-inline-block bg-light rounded-circle p-4 mb-3">
+                                        <i class="fas fa-file-invoice fa-3x text-muted opacity-50"></i>
+                                    </div>
+                                    <h5 class="text-secondary fw-bold">Chưa có hóa đơn</h5>
+                                    <p class="text-muted">Không tìm thấy dữ liệu hóa đơn nào khớp với bộ lọc.</p>
+                                </td>
+                            </tr>
+
+                            <tr th:each="bill : ${bills}">
+                                <td class="ps-4 py-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary bg-opacity-10 rounded p-2 me-3 text-center" style="min-width: 55px;">
+                                            <div class="small fw-bold text-primary" th:text="'T' + ${bill.month}">T10</div>
+                                            <div class="text-muted" style="font-size: 0.7rem;" th:text="${bill.year}">2026</div>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark fs-6" th:text="${bill.fullName}">Tên Khách</div>
+                                            <div class="small text-muted d-flex align-items-center mt-1">
+                                                <span class="badge bg-light text-secondary border me-2" th:text="'HĐ: #' + ${bill.id}">#100</span>
+                                                <i class="fas fa-user-circle me-1 opacity-50"></i> <span th:text="${bill.username}">username</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                
+                                <td class="text-center">
+                                    <div class="d-inline-flex align-items-center bg-light rounded-pill px-3 py-1 border shadow-sm">
+                                        <span class="text-secondary" th:text="${bill.oldIndex}">100</span> 
+                                        <i class="fas fa-arrow-right mx-2 text-primary opacity-50 small"></i> 
+                                        <span class="fw-bold text-dark" th:text="${bill.newIndex}">120</span>
+                                    </div>
+                                </td>
+                                
+                                <td class="text-center">
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info rounded-pill px-3 py-2 fw-bold">
+                                        <i class="fas fa-tint me-1 opacity-75"></i> <span th:text="${bill.newIndex - bill.oldIndex}"></span> m³
+                                    </span>
+                                </td>
+
+                                <td class="text-end fw-bold text-danger fs-5 pe-4">
+                                    <span th:text="${#numbers.formatDecimal(bill.totalMoney, 0, 'COMMA', 0, 'POINT')}"></span> đ
+                                </td>
+                                    <td class="text-center">
+                                        <span th:if="${bill.paymentStatus == 'PAID'}" class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                                            <i class="fas fa-check-circle me-1"></i> Đã thanh toán
+                                        </span>
+                                        <span th:if="${bill.paymentStatus == 'UNPAID' or bill.paymentStatus == null}" class="badge bg-warning bg-opacity-10 text-warning-emphasis border border-warning rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                                            <i class="fas fa-clock me-1"></i> Chờ thu tiền
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center pe-4">
+                                        <div class="d-flex justify-content-center gap-1">
+                                            
+                                            <a th:if="${bill.paymentStatus == 'UNPAID' or bill.paymentStatus == null}"
+                                            th:href="@{/admin/bills/pay/{id}(id=${bill.id})}" 
+                                            class="btn btn-success btn-sm btn-action rounded-circle d-flex justify-content-center align-items-center" style="width: 35px; height: 35px;"
+                                            title="Xác nhận đã thu tiền (Gạch nợ)"
+                                            onclick="return confirm('Xác nhận khách hàng đã nộp tiền mặt/chuyển khoản cho hóa đơn này?');">
+                                                <i class="fas fa-check-double"></i>
+                                            </a>
+                                            
+                                            <a th:href="@{/admin/bills/print/{id}(id=${bill.id})}" 
+                                            target="_blank"
+                                            class="btn btn-light btn-sm border text-secondary btn-action rounded-circle d-flex justify-content-center align-items-center" style="width: 35px; height: 35px;"
+                                            title="In / Xuất PDF">
+                                                <i class="fas fa-print"></i>
+                                            </a>
+
+                                            <button type="button" 
+                                                    class="btn btn-light btn-sm border text-danger btn-action rounded-circle d-flex justify-content-center align-items-center" style="width: 35px; height: 35px;"
+                                                    th:onclick="'showDeleteModal(' + ${bill.id} + ')'"
+                                                    title="Hủy hóa đơn">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                            
+                                        </div>
+                                    </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center py-3 border-top-0" 
+                 th:if="${totalPages > 1}">
+                <small class="text-muted fw-semibold">Trang <span class="text-primary" th:text="${currentPage}"></span> / <span th:text="${totalPages}"></span></small>
+                <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm m-0">
+                        <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                            <a class="page-link shadow-sm" th:href="@{/admin/bills(page=${currentPage - 1}, keyword=${keyword}, month=${param.month})}"><i class="fas fa-chevron-left"></i></a>
+                        </li>
+                        <li class="page-item active">
+                            <span class="page-link shadow-sm" th:text="${currentPage}">1</span>
+                        </li>
+                        <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                            <a class="page-link shadow-sm" th:href="@{/admin/bills(page=${currentPage + 1}, keyword=${keyword}, month=${param.month})}"><i class="fas fa-chevron-right"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+
+            <div class="modal fade" id="deleteBillModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content border-0 shadow-lg" style="border-radius: 1.2rem;">
+                                <div class="modal-header border-0 pb-0">
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body text-center pb-4 pt-0">
+                                    <div class="d-inline-block bg-danger bg-opacity-10 text-danger rounded-circle p-4 mb-4 mt-2">
+                                        <i class="fas fa-file-excel fa-3x"></i>
+                                    </div>
+                                    <h4 class="fw-bold mb-3">Hủy Hóa Đơn Này?</h4>
+                                    <p class="text-muted mb-4">Bạn đang chuẩn bị xóa Hóa đơn số <b id="deleteBillId" class="text-dark fs-5"></b>.</p>
+                                    <div class="alert alert-warning text-start small border-0 bg-warning bg-opacity-10 rounded-3">
+                                        <i class="fas fa-info-circle me-1"></i> <b>Lưu ý:</b> Việc xóa hóa đơn chỉ nên thực hiện khi ghi sai chỉ số. Hành động này không thể hoàn tác.
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-0 d-flex justify-content-center bg-light" style="border-radius: 0 0 1.2rem 1.2rem;">
+                                    <button type="button" class="btn btn-light border fw-bold px-4 rounded-pill shadow-sm" data-bs-dismiss="modal">Không xóa</button>
+                                    
+                                    <form id="deleteBillForm" method="post" action="">
+                                        <button type="submit" class="btn btn-danger fw-bold px-4 rounded-pill shadow-sm">
+                                            <i class="fas fa-trash-alt me-1"></i> Tiến hành Hủy
+                                        </button>
+                                    </form>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                   <script>
+                        function showDeleteModal(id) {
+                            document.getElementById('deleteBillId').innerText = '#' + id;
+                            document.getElementById('deleteBillForm').action = '/admin/bills/delete/' + id;
+                            
+                            // 1. Lấy thẻ Modal
+                            var modalElement = document.getElementById('deleteBillModal');
+                            
+                            // 2. BÍ QUYẾT: Bứng Modal ra ngoài cùng của thẻ <body> để không bị lớp màng đen đè lên
+                            document.body.appendChild(modalElement); 
+                            
+                            // 3. Hiển thị Modal
+                            var myModal = new bootstrap.Modal(modalElement);
+                            myModal.show();
+                        }
+                    </script>
+    </section>
+</body>
+</html>

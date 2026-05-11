@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Gửi yêu cầu hỗ trợ - WaterSys</title>
+</head>
+<body>
+    <section layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/user/support}" class="text-decoration-none text-secondary"><i class="fas fa-arrow-left me-1"></i> Quay lại lịch sử</a>
+        </div>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden animate__animated animate__fadeInUp">
+                    <div class="card-header bg-primary py-4 text-center">
+                        <i class="fas fa-paper-plane fa-3x text-white opacity-50 mb-2"></i>
+                        <h4 class="text-white fw-bold mb-0">Gửi Yêu Cầu Hỗ Trợ</h4>
+                    </div>
+                    <div class="card-body p-4 p-md-5">
+                        <form th:action="@{/user/support/create}" method="post">
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-secondary">Chủ đề cần hỗ trợ</label>
+                                <input type="text" name="subject" class="form-control form-control-lg bg-light border-0 shadow-sm" 
+                                       placeholder="VD: Báo hỏng đường ống, Sai lệch số nước..." required>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-secondary">Nội dung chi tiết</label>
+                                <textarea name="message" class="form-control bg-light border-0 shadow-sm" rows="6" 
+                                          placeholder="Vui lòng mô tả chi tiết vấn đề bạn gặp phải..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold shadow-lg mt-2">
+                                Gửi yêu cầu ngay <i class="fas fa-paper-plane ms-2"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

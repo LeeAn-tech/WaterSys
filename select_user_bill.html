@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/admin_layout}">
+<head>
+    <title>Chọn khách hàng - WaterSys</title>
+</head>
+<body>
+    <section layout:fragment="content">
+        
+        <style>
+            .select-card {
+                border-radius: 1.2rem;
+                border: none;
+                overflow: hidden;
+            }
+            .search-box {
+                background: #f8fafc;
+                border-radius: 12px;
+                padding: 15px 20px;
+                border-left: 4px solid var(--admin-accent);
+            }
+            .table-hover tbody tr {
+                transition: all 0.2s ease;
+                cursor: pointer;
+            }
+            .table-hover tbody tr:hover {
+                background-color: #f1f5f9;
+                transform: scale(1.005);
+                box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+                z-index: 10;
+                position: relative;
+            }
+            .user-avatar {
+                border: 2px solid #e2e8f0;
+                transition: transform 0.3s;
+            }
+            .table-hover tbody tr:hover .user-avatar {
+                transform: scale(1.1);
+                border-color: var(--admin-accent);
+            }
+            .btn-select {
+                transition: all 0.2s;
+            }
+            .btn-select:hover {
+                transform: translateX(3px);
+                box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            }
+        </style>
+
+        <div class="d-sm-flex align-items-center justify-content-between mb-4 animate__animated animate__fadeInDown">
+            <div>
+                <h1 class="h3 mb-1 text-gray-800 fw-bold">
+                    <i class="fas fa-hand-pointer text-primary me-2"></i>Bước 1: Chọn Khách Hàng
+                </h1>
+                <p class="text-muted mb-0">Vui lòng chọn khách hàng cần ghi chỉ số nước trong danh sách dưới đây.</p>
+            </div>
+            <a th:href="@{/admin/bills}" class="btn btn-light border shadow-sm rounded-pill px-4 mt-3 mt-sm-0 text-secondary fw-semibold">
+                <i class="fas fa-times me-2"></i> Hủy thao tác
+            </a>
+        </div>
+
+        <div class="search-box shadow-sm mb-4 animate__animated animate__fadeInUp">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="input-group input-group-lg bg-white rounded-3 shadow-sm" style="overflow: hidden;">
+                        <span class="input-group-text bg-white border-0 text-primary"><i class="fas fa-search"></i></span>
+                        <input type="text" id="searchInput" class="form-control border-0 ps-1" placeholder="Gõ tên hoặc mã khách hàng để tìm nhanh..." autocomplete="off">
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0 text-muted small fw-semibold">
+                    <i class="fas fa-info-circle me-1"></i> Tính năng lọc trực tiếp không cần tải lại trang
+                </div>
+            </div>
+        </div>
+
+        <div class="card select-card shadow-sm mb-4 animate__animated animate__fadeInUp animate__delay-1s">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="userTable">
+                        <thead style="background-color: #f8fafc;">
+                            <tr class="text-uppercase small fw-bold text-secondary">
+                                <th class="ps-4 py-3">Thông tin khách hàng</th>
+                                <th>Mã tài khoản</th>
+                                <th>Địa chỉ lắp đặt</th>
+                                <th class="text-center pe-4">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(users)}" id="emptyRow">
+                                <td colspan="4" class="text-center py-5">
+                                    <div class="d-inline-block bg-light rounded-circle p-4 mb-3">
+                                        <i class="fas fa-users-slash fa-3x text-muted opacity-50"></i>
+                                    </div>
+                                    <h5 class="text-secondary fw-bold">Không có dữ liệu</h5>
+                                    <p class="text-muted">Hệ thống chưa có khách hàng nào để ghi nước.</p>
+                                </td>
+                            </tr>
+
+                            <tr th:each="u : ${users}" class="user-row">
+                                <td class="ps-4 py-3">
+                                    <div class="d-flex align-items-center">
+                                        <img th:src="@{'https://ui-avatars.com/api/?name=' + ${u.fullName} + '&background=ebf4ff&color=3b82f6&bold=true'}" 
+                                             class="rounded-circle me-3 user-avatar" width="45" height="45">
+                                        <div>
+                                            <div class="fw-bold text-dark fs-6 user-name" th:text="${u.fullName}">Tên Khách Hàng</div>
+                                            <div class="small text-muted" th:text="'ID: #' + ${u.id}">#1</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                
+                                <td>
+                                    <span class="badge bg-light text-secondary border px-2 py-1 user-username">
+                                        <i class="fas fa-at me-1"></i><span th:text="${u.username}">username</span>
+                                    </span>
+                                </td>
+
+                                <td class="text-muted text-truncate user-address" style="max-width: 250px;" th:text="${u.address ?: 'Chưa cập nhật'}">
+                                    Địa chỉ nhà...
+                                </td>
+                                
+                                <td class="text-center pe-4">
+                                    <a th:href="@{/admin/create-bill/{id}(id=${u.id})}" class="btn btn-success btn-select rounded-pill px-4 fw-bold shadow-sm" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none;">
+                                        <i class="fas fa-pen-nib me-2"></i> Ghi Nước
+                                    </a>
+                                </td>
+                            </tr>
+                            
+                            <tr id="noMatchRow" class="d-none">
+                                <td colspan="4" class="text-center py-5 text-muted">
+                                    <i class="fas fa-search-minus fa-2x mb-3 opacity-50"></i>
+                                    <h6 class="fw-bold">Không tìm thấy khách hàng phù hợp!</h6>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                const searchInput = document.getElementById("searchInput");
+                const rows = document.querySelectorAll(".user-row");
+                const noMatchRow = document.getElementById("noMatchRow");
+
+                searchInput.addEventListener("keyup", function() {
+                    const keyword = searchInput.value.toLowerCase().trim();
+                    let hasMatch = false;
+
+                    rows.forEach(row => {
+                        // Lấy dữ liệu từ các cột trong dòng
+                        const name = row.querySelector(".user-name").innerText.toLowerCase();
+                        const username = row.querySelector(".user-username").innerText.toLowerCase();
+                        const address = row.querySelector(".user-address").innerText.toLowerCase();
+
+                        // Kiểm tra xem từ khóa có nằm trong Tên, Username hoặc Địa chỉ không
+                        if (name.includes(keyword) || username.includes(keyword) || address.includes(keyword)) {
+                            row.style.display = ""; // Hiện dòng
+                            hasMatch = true;
+                        } else {
+                            row.style.display = "none"; // Ẩn dòng
+                        }
+                    });
+
+                    // Hiện thông báo nếu không tìm thấy ai
+                    if (!hasMatch && rows.length > 0) {
+                        noMatchRow.classList.remove("d-none");
+                    } else {
+                        noMatchRow.classList.add("d-none");
+                    }
+                });
+            });
+        </script>
+
+    </section>
+</body>
+</html>

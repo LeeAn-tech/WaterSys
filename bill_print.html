@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>In Hóa Đơn Tiền Nước - WaterSys</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        /* Mặc định in khổ A5 ngang (Khổ giấy phổ biến của hóa đơn điện nước) */
+        @page { 
+            size: A5 landscape; 
+            margin: 10mm; 
+        } 
+        
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Times New Roman', Times, serif; 
+            color: #000;
+        }
+
+        .invoice-box {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 40px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* CON DẤU CHÌM (WATERMARK) */
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 5rem;
+            font-weight: 900;
+            color: rgba(16, 185, 129, 0.08); 
+            border: 8px solid rgba(16, 185, 129, 0.08);
+            border-radius: 20px;
+            padding: 20px 40px;
+            text-transform: uppercase;
+            z-index: 0;
+            pointer-events: none;
+            letter-spacing: 5px;
+        }
+        .watermark.unpaid {
+            color: rgba(239, 68, 68, 0.08); 
+            border-color: rgba(239, 68, 68, 0.08);
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1; 
+        }
+
+        .company-header {
+            border-bottom: 2px solid #1e293b;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .table-custom th {
+            background-color: #f8fafc !important;
+            -webkit-print-color-adjust: exact; 
+            print-color-adjust: exact;
+        }
+
+        /* THIẾT LẬP DÀNH RIÊNG CHO MÁY IN */
+        @media print {
+            body { background-color: white; }
+            .invoice-box {
+                box-shadow: none;
+                border: none;
+                margin: 0;
+                padding: 0;
+                border-radius: 0;
+                max-width: 100%;
+            }
+            .no-print { display: none !important; } 
+            
+            .watermark { 
+                color: rgba(16, 185, 129, 0.15) !important; 
+                border-color: rgba(16, 185, 129, 0.15) !important; 
+                -webkit-print-color-adjust: exact; 
+            }
+            .watermark.unpaid { 
+                color: rgba(239, 68, 68, 0.15) !important; 
+                border-color: rgba(239, 68, 68, 0.15) !important; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="text-center mt-4 mb-3 no-print animate__animated animate__fadeInDown">
+        <button onclick="window.print()" class="btn btn-primary btn-lg shadow-sm me-3 rounded-pill px-4 fw-bold">
+            <i class="fas fa-print me-2"></i> In Hóa Đơn (Ctrl+P)
+        </button>
+        <button onclick="window.close()" class="btn btn-light border shadow-sm btn-lg rounded-pill px-4 fw-bold text-secondary">
+            <i class="fas fa-times me-2"></i> Đóng cửa sổ
+        </button>
+    </div>
+
+    <div class="invoice-box animate__animated animate__zoomIn">
+        
+        <div th:if="${bill.paymentStatus == 'PAID'}" class="watermark">ĐÃ THU TIỀN</div>
+        <div th:if="${bill.paymentStatus == 'UNPAID' or bill.paymentStatus == null}" class="watermark unpaid">CHƯA THANH TOÁN</div>
+
+        <div class="content-wrapper">
+            
+            <div class="company-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-bold mb-1"><i class="fas fa-tint me-2"></i>CÔNG TY CẤP NƯỚC WATERSYS</h5>
+                    <p class="mb-0 small text-muted">Trụ sở: 3099/32 Pham The Hien Str, Binh Dong Ward, HCM City</p>
+                    <p class="mb-0 small text-muted">Hotline: 0767895744</p>
+                </div>
+                <div class="text-end">
+                    <img th:src="@{/images/VIETQR.png}" alt="QR" width="60" style="opacity: 0.5;">
+                </div>
+            </div>
+
+            <div class="text-center mb-4">
+                <h3 class="fw-bold text-uppercase mb-1">HÓA ĐƠN TIỀN NƯỚC (GIÁ TRỊ GIA TĂNG)</h3>
+                <p class="fw-bold text-dark fs-5 mb-0" th:text="'Kỳ: Tháng ' + ${bill.month} + ' năm ' + ${bill.year}">Kỳ: Tháng 01 năm 2026</p>
+                <p class="small fst-italic">Ngày in: <span th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy HH:mm')}"></span></p>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-8">
+                    <p class="mb-1"><strong>Tên khách hàng:</strong> <span class="fw-bold text-uppercase" th:text="${bill.fullName ?: 'N/A'}">NGUYỄN VĂN A</span></p>
+                    <p class="mb-0"><strong>Mã khách hàng:</strong> <span th:text="${bill.username ?: 'N/A'}">KH001</span></p>
+                </div>
+                <div class="col-4 text-end">
+                    <p class="mb-1"><strong>Mã Hóa Đơn:</strong> <span class="fw-bold text-danger fs-5" th:text="'#' + ${bill.id}">#100</span></p>
+                    <p class="mb-0">
+                        <strong>Trạng thái:</strong> 
+                        <span th:if="${bill.paymentStatus == 'PAID'}" class="text-success fw-bold">ĐÃ THANH TOÁN</span>
+                        <span th:if="${bill.paymentStatus == 'UNPAID' or bill.paymentStatus == null}" class="text-danger fw-bold">CHƯA THANH TOÁN</span>
+                    </p>
+                </div>
+            </div>
+
+            <table class="table table-bordered table-custom border-dark mb-4">
+                <thead>
+                    <tr class="text-center align-middle">
+                        <th>Chỉ số cũ<br><small>(m³)</small></th>
+                        <th>Chỉ số mới<br><small>(m³)</small></th>
+                        <th>Khối lượng tiêu thụ<br><small>(m³)</small></th>
+                        <th>Đơn giá<br><small>(VNĐ/m³)</small></th>
+                        <th>Thành tiền<br><small>(VNĐ)</small></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="text-center align-middle">
+                        <td th:text="${bill.oldIndex}">1000</td>
+                        <td th:text="${bill.newIndex}">1020</td>
+                        <td class="fw-bold fs-5" th:text="${bill.newIndex - bill.oldIndex}">20</td>
+                        <td>Theo định mức quy định</td>
+                        <td class="fw-bold text-danger fs-5" th:text="${#numbers.formatDecimal(bill.totalMoney, 0, 'COMMA', 0, 'POINT')} + ' đ'">300.000 đ</td>
+                    </tr>
+                    <tr>
+                        <td colspan="5" class="text-end fst-italic small">
+                            (Đã bao gồm Thuế GTGT 5% và Phí bảo vệ môi trường)
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="row mt-5 pt-3">
+                <div class="col-4 text-center">
+                    <p class="mb-5 fw-bold">Khách hàng</p>
+                    <p class="text-muted fst-italic mt-5">(Ký, ghi rõ họ tên)</p>
+                </div>
+                <div class="col-4 text-center">
+                    <p class="mb-5 fw-bold">Thu ngân viên</p>
+                    <p class="text-muted fst-italic mt-5">(Ký, ghi rõ họ tên)</p>
+                </div>
+                <div class="col-4 text-center">
+                    <p class="mb-1 fst-italic">Ngày ..... tháng ..... năm 20....</p>
+                    <p class="mb-5 fw-bold">Giám đốc</p>
+                    <p class="text-muted fst-italic mt-5">(Ký, đóng dấu)</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

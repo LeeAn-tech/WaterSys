@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng thông tin điện tử - WaterSys</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --corp-blue: #0056b3;
+            --corp-light-blue: #e6f2ff;
+            --accent-orange: #f59e0b;
+        }
+
+        /* BẬT TÍNH NĂNG TRƯỢT MƯỢT MÀ (SMOOTH SCROLL) */
+        html {
+            scroll-behavior: smooth;
+            /* Bù trừ khoảng cách của thanh menu dính (Sticky Navbar) để không bị che chữ */
+            scroll-padding-top: 90px; 
+        }
+
+        body {
+            background-color: #f4f7f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* BANNER TRÊN CÙNG */
+        .top-banner {
+            background: linear-gradient(90deg, #003366 0%, var(--corp-blue) 100%);
+            color: white; padding: 20px 0; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .company-title { font-size: 1.8rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin: 0; }
+        .company-subtitle { font-size: 1rem; font-weight: 500; opacity: 0.9; }
+
+        /* THANH MENU & TÌM KIẾM */
+        .portal-navbar {
+            background-color: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-bottom: 3px solid var(--corp-blue);
+        }
+
+        .portal-navbar .nav-link {
+            font-weight: 600; color: #333; padding: 15px 20px;
+            text-transform: uppercase; font-size: 0.9rem; transition: all 0.3s ease;
+        }
+        .portal-navbar .nav-link:hover { color: var(--corp-blue); background-color: var(--corp-light-blue); }
+
+        .search-form { position: relative; min-width: 280px; }
+        .search-form input { border-radius: 50px; padding-right: 40px; border: 1px solid #ced4da; background-color: #f8fafc; }
+        .search-form input:focus { box-shadow: 0 0 0 0.25rem rgba(0, 86, 179, 0.25); border-color: var(--corp-blue); }
+        .search-form button {
+            position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: var(--corp-blue); font-size: 1.1rem;
+        }
+
+        /* SECTION TỰ TẠO CHUNG */
+        .section-title { color: var(--corp-blue); font-weight: 800; text-transform: uppercase; margin-bottom: 5px; }
+        .section-divider { width: 60px; height: 4px; background-color: var(--accent-orange); margin-bottom: 30px; }
+
+        /* CỘT TIN TỨC & DANH SÁCH */
+        .news-list {
+            background: white; border-top: 4px solid var(--corp-blue); border-radius: 0 0 8px 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .news-item { padding: 15px; border-bottom: 1px dashed #e2e8f0; transition: background 0.2s; }
+        .news-item:hover { background-color: #f8fafc; }
+        .news-date { font-size: 0.8rem; color: #64748b; margin-bottom: 5px; }
+        .news-title { font-weight: 600; color: #1e293b; font-size: 0.95rem; text-decoration: none; display: block; }
+        .news-title:hover { color: var(--corp-blue); }
+
+        .hotline-banner {
+            background: linear-gradient(135deg, var(--corp-blue) 0%, #00aaff 100%);
+            color: white; border-radius: 8px; padding: 20px; text-align: center; box-shadow: 0 5px 15px rgba(0, 86, 179, 0.3);
+        }
+
+        /* THẺ TÍNH NĂNG */
+        .feature-card {
+            background: white; padding: 2rem; border-radius: 8px; border: 1px solid #e2e8f0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.02); transition: all 0.3s ease; height: 100%; text-align: center;
+        }
+        .feature-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.08); border-bottom: 4px solid var(--accent-orange); }
+        .feature-icon {
+            width: 70px; height: 70px; background: var(--corp-light-blue); color: var(--corp-blue);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 1.2rem auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BANNER CHÍNH CÔNG TY -->
+    <div class="top-banner">
+        <div class="container d-flex align-items-center">
+            <div class="me-4 bg-white rounded-circle d-flex justify-content-center align-items-center" style="width: 90px; height: 90px; box-shadow: 0 0 15px rgba(255,255,255,0.2);">
+                <i class="fas fa-tint fa-3x" style="color: var(--corp-blue);"></i>
+            </div>
+            <div>
+                <h1 class="company-title">CÔNG TY CỔ PHẦN CẤP NƯỚC WATERSYS</h1>
+                <div class="company-subtitle mt-1">Hệ Thống Quản Lý Hóa Đơn & Chăm Sóc Khách Hàng Điện Tử</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THANH MENU (ĐÃ KẾT NỐI LINK TỚI CÁC ID TRÊN TRANG) -->
+    <nav class="navbar navbar-expand-lg portal-navbar sticky-top">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainMenu">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link active" href="#"><i class="fas fa-home me-1"></i> Trang chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#gioi-thieu">Giới thiệu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tin-tuc">Tin tức & Sự kiện</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#dich-vu">Dịch vụ khách hàng</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#lien-he">Liên hệ</a></li>
+                </ul>
+
+                <!-- FORM TÌM KIẾM -->
+                <form class="search-form me-4 d-flex" th:action="@{/search}" method="get">
+                    <input type="text" class="form-control fw-bold" name="keyword" th:value="${keyword}" placeholder="Tra cứu mã Hóa đơn (VD: 105)..." required>
+                    <button type="submit"><i class="fas fa-search"></i></button>
+                </form>
+
+                <div class="d-flex gap-2">
+                    <a th:href="@{/login}" class="btn btn-outline-primary fw-bold" style="border-radius: 50px; padding: 8px 20px;">Đăng nhập</a>
+                    <a th:href="@{/register}" class="btn btn-primary fw-bold" style="background-color: var(--corp-blue); border-radius: 50px; padding: 8px 20px;">Đăng ký</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- KẾT QUẢ TÌM KIẾM HÓA ĐƠN (NẾU CÓ) -->
+    <div class="container mt-4" th:if="${searchResult != null or searchError != null}">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div th:if="${searchError}" class="alert alert-danger shadow-sm border-0 rounded-3 animate__animated animate__shakeX">
+                    <i class="fas fa-exclamation-triangle me-2"></i> <span th:text="${searchError}"></span>
+                    <button type="button" class="btn-close float-end" onclick="window.location.href='/'"></button>
+                </div>
+                <div th:if="${searchResult}" class="card border-0 shadow-sm rounded-4 overflow-hidden animate__animated animate__fadeInDown">
+                    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold" style="color: var(--corp-blue);"><i class="fas fa-file-invoice-dollar me-2"></i>Kết quả tra cứu hóa đơn</h5>
+                        <button type="button" class="btn-close" onclick="window.location.href='/'"></button>
+                    </div>
+                    <div class="card-body p-4 bg-light">
+                        <div class="row mb-3 bg-white p-3 rounded shadow-sm mx-1">
+                            <div class="col-sm-4 text-muted small fw-bold mt-1">MÃ HÓA ĐƠN</div>
+                            <div class="col-sm-8 fw-bold text-danger fs-5" th:text="'#' + ${searchResult.id}"></div>
+                        </div>
+                        <div class="row mb-3 px-3">
+                            <div class="col-sm-4 text-muted small fw-bold">KHÁCH HÀNG</div>
+                            <div class="col-sm-8 fw-bold text-dark" th:text="${searchResult.fullName}"></div>
+                        </div>
+                        <div class="row mb-3 px-3">
+                            <div class="col-sm-4 text-muted small fw-bold">KỲ THU PHÍ</div>
+                            <div class="col-sm-8 text-dark fw-bold" th:text="'Tháng ' + ${searchResult.month} + '/' + ${searchResult.year}"></div>
+                        </div>
+                        <div class="row mb-3 px-3">
+                            <div class="col-sm-4 text-muted small fw-bold mt-1">TRẠNG THÁI</div>
+                            <div class="col-sm-8">
+                                <span th:if="${searchResult.paymentStatus == 'PAID' or searchResult.status == 1}" class="badge bg-success px-3 py-2 rounded-pill"><i class="fas fa-check-circle me-1"></i> ĐÃ THANH TOÁN</span>
+                                <span th:if="${searchResult.paymentStatus == 'UNPAID' or searchResult.status == 0}" class="badge bg-danger px-3 py-2 rounded-pill"><i class="fas fa-times-circle me-1"></i> CHƯA THANH TOÁN</span>
+                            </div>
+                        </div>
+                        <div class="row mt-4 px-3 border-top pt-3">
+                            <div class="col-sm-4 text-muted small fw-bold mt-1">TỔNG TIỀN</div>
+                            <div class="col-sm-8 fw-bold fs-4" style="color: var(--corp-blue);" th:text="${#numbers.formatDecimal(searchResult.totalMoney, 0, 'COMMA', 0, 'POINT')} + ' đ'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KHU VỰC 1: GIỚI THIỆU DOANH NGHIỆP -->
+    <section id="gioi-thieu" class="container mt-5 pt-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <h3 class="section-title">VỀ WATERSYS</h3>
+                <div class="section-divider"></div>
+                <p class="text-secondary" style="line-height: 1.8; text-align: justify;">
+                    Tự hào là đơn vị tiên phong trong việc ứng dụng công nghệ thông tin vào quản lý và điều hành hệ thống cấp thoát nước đô thị. <b>WaterSys</b> cam kết mang đến nguồn nước sạch an toàn, liên tục và dịch vụ chăm sóc khách hàng chuyên nghiệp nhất.
+                </p>
+                <p class="text-secondary" style="line-height: 1.8; text-align: justify;">
+                    Với cổng thông tin điện tử mới, quý khách hàng có thể chủ động kiểm soát chi tiêu, thanh toán trực tuyến mọi lúc mọi nơi và phản hồi sự cố chỉ với vài thao tác đơn giản.
+                </p>
+                <a th:href="@{/register}" class="btn btn-outline-primary mt-3 fw-bold rounded-pill px-4">Tham gia cùng chúng tôi <i class="fas fa-arrow-right ms-2"></i></a>
+            </div>
+            <div class="col-lg-6">
+                <!-- Ảnh minh họa nhà máy nước -->
+                <img src="/images/AnhMinhHoa.png" class="img-fluid rounded-4 shadow-lg" alt="Nhà máy cấp nước">
+            </div>
+        </div>
+    </section>
+
+    <!-- KHU VỰC 2: TIN TỨC SỰ KIỆN (Slider & News) -->
+    <section id="tin-tuc" class="container mt-5 pt-5 mb-5">
+        <h3 class="section-title text-center">TIN TỨC & SỰ KIỆN NỔI BẬT</h3>
+        <div class="section-divider mx-auto"></div>
+        <div class="row g-4">
+            <!-- Cột trái: Slider trình chiếu -->
+            <div class="col-lg-8">
+                <div id="mainCarousel" class="carousel slide shadow-sm rounded-4 overflow-hidden" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        <div class="carousel-item active">
+                            <img src="/images/ChamSocKH.png" class="d-block w-100" style="height: 400px; object-fit: cover;" alt="Banner 1">
+                            <div class="carousel-caption d-none d-md-block" style="background: rgba(0,0,0,0.6); border-radius: 8px; padding: 15px;">
+                                <h5 class="fw-bold text-uppercase">Ứng dụng chăm sóc khách hàng WaterSys</h5>
+                                <p class="mb-0">Thanh toán hóa đơn nhanh chóng, tra cứu chỉ số nước trực tuyến 24/7.</p>
+                            </div>
+                        </div>
+                        <div class="carousel-item">
+                            <img src="/images/ApDungCNS.png" class="d-block w-100" style="height: 400px; object-fit: cover;" alt="Banner 2">
+                            <div class="carousel-caption d-none d-md-block" style="background: rgba(0,0,0,0.6); border-radius: 8px; padding: 15px;">
+                                <h5 class="fw-bold text-uppercase">Nâng cao chất lượng nước sạch</h5>
+                                <p class="mb-0">Áp dụng công nghệ số vào quản lý và vận hành hệ thống cấp nước an toàn.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cột phải: Tin tức -->
+            <div class="col-lg-4">
+                <div class="news-list h-100 border-top-0" style="border-radius: 8px;">
+                    <h5 class="fw-bold text-uppercase mb-0 p-3 text-white" style="background-color: var(--corp-blue); border-radius: 8px 8px 0 0;">
+                        <i class="fas fa-newspaper me-2"></i> Bản tin nội bộ
+                    </h5>
+                    <div class="news-item">
+                        <div class="news-date"><i class="far fa-clock me-1"></i> 31/03/2026</div>
+                        <a href="#" class="news-title"><i class="fas fa-caret-right text-primary me-1"></i> Quy định mới về việc tích hợp thông tin hóa đơn điện tử.</a>
+                    </div>
+                    <div class="news-item">
+                        <div class="news-date"><i class="far fa-clock me-1"></i> 25/03/2026</div>
+                        <a href="#" class="news-title"><i class="fas fa-caret-right text-primary me-1"></i> Lịch tạm ngưng cung cấp nước khu vực Phường 15 để bảo trì trạm bơm.</a>
+                    </div>
+                    <div class="news-item border-bottom-0">
+                        <div class="news-date"><i class="far fa-clock me-1"></i> 15/03/2026</div>
+                        <a href="#" class="news-title"><i class="fas fa-caret-right text-primary me-1"></i> Hướng dẫn cách đọc chỉ số trên đồng hồ nước thông minh thế hệ mới.</a>
+                    </div>
+                    <div class="p-2 text-center bg-light rounded-bottom border-top">
+                        <a href="#" class="text-decoration-none small fw-bold">Xem tất cả tin tức <i class="fas fa-angle-double-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KHU VỰC 3: DỊCH VỤ KHÁCH HÀNG -->
+    <section id="dich-vu" class="container mt-5 pt-5 mb-5">
+        <h3 class="section-title text-center">DỊCH VỤ KHÁCH HÀNG</h3>
+        <div class="section-divider mx-auto"></div>
+        <div class="row g-4 mt-2">
+            <div class="col-12 col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-search-dollar"></i></div>
+                    <h5 class="fw-bold text-dark mb-3">Tra Cứu Nhanh Chóng</h5>
+                    <p class="text-muted small mb-0">Kiểm tra lượng nước tiêu thụ và số tiền cần thanh toán của từng tháng chỉ với vài cú click chuột, không cần chờ đợi hóa đơn giấy.</p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h5 class="fw-bold text-dark mb-3">Thanh Toán An Toàn</h5>
+                    <p class="text-muted small mb-0">Hỗ trợ ghi nhận thanh toán với độ bảo mật cao, lưu trữ lịch sử giao dịch rõ ràng, không lo thất lạc hóa đơn hay sai lệch số liệu.</p>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                    <h5 class="fw-bold text-dark mb-3">Minh Bạch Dữ Liệu</h5>
+                    <p class="text-muted small mb-0">Biểu giá nước bậc thang, thuế VAT và các loại phí bảo vệ môi trường được tính toán tự động và tách bạch rõ ràng trên hệ thống.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KHU VỰC 4: LIÊN HỆ -->
+    <section id="lien-he" class="container mt-5 pt-5 mb-5 pb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="row g-0">
+                        <!-- Thông tin liên hệ -->
+                        <div class="col-md-5 text-white p-5" style="background-color: var(--corp-blue);">
+                            <h3 class="fw-bold mb-4">THÔNG TIN LIÊN HỆ</h3>
+                            <div class="d-flex mb-4">
+                                <i class="fas fa-map-marker-alt fa-2x me-3 mt-1 text-warning"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Trụ sở chính</h6>
+                                    <p class="small mb-0 opacity-75">Quận 8, TP. Hồ Chí Minh, Việt Nam</p>
+                                </div>
+                            </div>
+                            <div class="d-flex mb-4">
+                                <i class="fas fa-phone-alt fa-2x me-3 mt-1 text-warning"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Tổng đài hỗ trợ 24/7</h6>
+                                    <p class="small mb-0 opacity-75">076 789 5744</p>
+                                </div>
+                            </div>
+                            <div class="d-flex">
+                                <i class="fas fa-envelope fa-2x me-3 mt-1 text-warning"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Email chăm sóc</h6>
+                                    <p class="small mb-0 opacity-75">cskh@watersys.vn</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Form liên hệ nhanh -->
+                        <div class="col-md-7 p-5 bg-white">
+                            <h4 class="fw-bold text-dark mb-4">Gửi tin nhắn cho chúng tôi</h4>
+                            <form>
+                                <div class="row g-3">
+                                    <div class="col-sm-6">
+                                        <input type="text" class="form-control bg-light" placeholder="Họ và tên của bạn" required>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <input type="email" class="form-control bg-light" placeholder="Email liên hệ" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <input type="text" class="form-control bg-light" placeholder="Tiêu đề cần hỗ trợ">
+                                    </div>
+                                    <div class="col-12">
+                                        <textarea class="form-control bg-light" rows="3" placeholder="Nội dung chi tiết..." required></textarea>
+                                    </div>
+                                    <div class="col-12 mt-4">
+                                        <button type="submit" class="btn btn-primary fw-bold px-4 rounded-pill" style="background-color: var(--corp-blue);">
+                                            Gửi thông điệp <i class="fas fa-paper-plane ms-2"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHÂN TRANG (FOOTER) -->
+    <footer class="text-center py-4 text-white" style="background-color: #002244;">
+        <div class="container">
+            <small>&copy; 2026 <b>WaterSys Management</b>. Hệ thống được phát triển chuyên biệt cho ngành Nước.</small>
+        </div>
+    </footer>
+
+    <!-- Script Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
