@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/admin_layout}">
+<head>
+    <title>Phản hồi khách hàng - Quản trị WaterSys</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <div class="ws-page-header" data-reveal>
+        <div>
+            <div class="ws-eyebrow"><i class="fas fa-comments"></i> Khách hàng</div>
+            <h1 class="ws-page-title">Phản hồi khách hàng</h1>
+            <p class="ws-page-subtitle">Tiếp nhận, xử lý và trả lời các yêu cầu hỗ trợ, báo sự cố được gửi từ cổng khách hàng.</p>
+        </div>
+    </div>
+
+    <th:block th:with="pendingN=${#lists.size(tickets.?[status == 'PENDING'])},
+                       totalN=${#lists.size(tickets)}">
+        <div class="ws-summary mb-4" data-reveal-stagger>
+            <div class="ws-summary-item">
+                <span class="ws-stat-icon"><i class="fas fa-inbox"></i></span>
+                <div><small>Tổng yêu cầu</small><b th:attr="data-count=${totalN}" th:text="${totalN}">0</b></div>
+            </div>
+            <div class="ws-summary-item">
+                <span class="ws-stat-icon ws-stat-icon--amber"><i class="fas fa-hourglass-half"></i></span>
+                <div><small>Đang chờ xử lý</small><b th:attr="data-count=${pendingN}" th:text="${pendingN}">0</b></div>
+            </div>
+            <div class="ws-summary-item">
+                <span class="ws-stat-icon ws-stat-icon--green"><i class="fas fa-circle-check"></i></span>
+                <div><small>Đã trả lời</small><b th:attr="data-count=${totalN - pendingN}" th:text="${totalN - pendingN}">0</b></div>
+            </div>
+            <div class="ws-summary-item">
+                <span class="ws-stat-icon ws-stat-icon--cyan"><i class="fas fa-percent"></i></span>
+                <div><small>Tỉ lệ xử lý</small><b><span th:attr="data-count=${totalN > 0 ? (totalN - pendingN) * 100.0 / totalN : 0}" th:text="${totalN > 0 ? #numbers.formatDecimal((totalN - pendingN) * 100.0 / totalN, 0, 'POINT', 0, 'COMMA') : 0}">0</span>%</b></div>
+            </div>
+        </div>
+    </th:block>
+
+    <div th:if="${#lists.isEmpty(tickets)}" class="ws-card" data-reveal>
+        <div class="ws-empty">
+            <span class="ws-empty-icon"><i class="fas fa-inbox"></i></span>
+            <h5>Hộp thư trống</h5>
+            <p>Hiện chưa có yêu cầu hỗ trợ nào từ khách hàng.</p>
+        </div>
+    </div>
+
+    <th:block th:unless="${#lists.isEmpty(tickets)}">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3" data-reveal>
+            <div class="ws-tabs" data-filter-target="#ticketList">
+                <button type="button" class="ws-tab" data-filter="all">Tất cả <span class="count">0</span></button>
+                <button type="button" class="ws-tab active" data-filter="PENDING" data-tone="warning"><i class="fas fa-hourglass-half"></i> Chờ xử lý <span class="count">0</span></button>
+                <button type="button" class="ws-tab" data-filter="RESOLVED" data-tone="success"><i class="fas fa-circle-check"></i> Đã trả lời <span class="count">0</span></button>
+            </div>
+            <div class="ws-input" style="min-width: 260px;">
+                <i class="fas fa-search"></i>
+                <input type="search" class="form-control" placeholder="Tìm theo khách hàng, chủ đề..." data-search-target="#ticketList" aria-label="Tìm phản hồi">
+            </div>
+        </div>
+
+        <div id="ticketList" class="d-grid gap-3">
+            <article th:each="t : ${tickets}" class="ws-ticket" data-item
+                     th:attr="data-status=${t.status}, data-search=${t.fullName + ' ' + t.username + ' ' + t.subject + ' ' + t.message}">
+                <div class="ws-ticket-head">
+                    <span class="ws-avatar" th:attr="data-name=${t.fullName}"><i class="fas fa-user"></i></span>
+                    <div class="flex-grow-1" style="min-width: 0;">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <b class="text-ink" th:text="${t.fullName}">Tên KH</b>
+                            <span class="ws-handle small"><i class="fas fa-at"></i><span th:text="${t.username}">user</span></span>
+                        </div>
+                        <h3 class="ws-ticket-title" th:text="${t.subject}">Chủ đề</h3>
+                        <p class="ws-ticket-preview" th:text="${t.message}">Nội dung</p>
+                        <div class="ws-ticket-meta">
+                            <span><i class="far fa-clock me-1"></i><span th:text="${t.createdAt != null ? #temporals.format(t.createdAt, 'dd/MM/yyyy HH:mm') : ''}"></span></span>
+                            <span class="ws-id" th:text="'Mã YC #' + ${t.id}">#1</span>
+                            <span th:if="${t.status == 'PENDING'}" class="ws-status ws-status--warning">Đang chờ</span>
+                            <span th:if="${t.status == 'RESOLVED'}" class="ws-status ws-status--success">Đã trả lời</span>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button th:if="${t.status == 'PENDING'}" type="button" class="btn btn-primary btn-sm px-3"
+                                th:attr="data-id=${t.id}, data-subject=${t.subject}, data-message=${t.message}, data-name=${t.fullName}"
+                                onclick="openReplyModal(this)">
+                            <i class="fas fa-reply me-2"></i>Phản hồi
+                        </button>
+                        <button th:if="${t.status == 'RESOLVED'}" class="btn btn-light btn-sm ws-ticket-toggle" type="button" data-bs-toggle="collapse"
+                                th:attr="data-bs-target='#adminDetail' + ${t.id}, aria-controls='adminDetail' + ${t.id}" aria-expanded="false">
+                            <i class="fas fa-comment-dots me-2"></i>Xem hội thoại <i class="fas fa-chevron-down ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+                <div th:if="${t.status == 'RESOLVED'}" class="collapse" th:id="'adminDetail' + ${t.id}">
+                    <div class="ws-ticket-body">
+                        <div class="ws-chat">
+                            <div class="ws-chat-msg">
+                                <span class="ws-avatar ws-avatar--sm" th:attr="data-name=${t.fullName}"><i class="fas fa-user"></i></span>
+                                <div class="ws-chat-bubble"><small th:text="${t.fullName}">Khách hàng</small><span th:text="${t.message}"></span></div>
+                            </div>
+                            <div th:if="${t.adminResponse != null}" class="ws-chat-msg ws-chat-msg--admin">
+                                <span class="ws-avatar ws-avatar--sm ws-avatar--brand"><i class="fas fa-headset"></i></span>
+                                <div class="ws-chat-bubble"><small>Quản trị viên</small><span th:text="${t.adminResponse}"></span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+            <div data-filter-empty class="ws-filter-empty">
+                <div class="ws-card ws-empty py-4 ws-empty--success">
+                    <span class="ws-empty-icon"><i class="fas fa-mug-hot"></i></span>
+                    <h5>Không có yêu cầu nào ở mục này</h5>
+                    <p>Tất cả đã được xử lý — hoặc thử từ khóa tìm kiếm khác.</p>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+    <!-- HỘP THOẠI TRẢ LỜI -->
+    <div class="modal fade" id="replyModal" tabindex="-1" aria-labelledby="replyModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <form th:action="@{/admin/support/reply}" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-800 d-flex align-items-center gap-2" id="replyModalTitle">
+                            <span class="ws-title-icon"><i class="fas fa-reply"></i></span> Trả lời khách hàng
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="ticketId" id="ticketIdInput">
+
+                        <div class="ws-chat mb-4">
+                            <div class="ws-chat-msg">
+                                <span class="ws-avatar ws-avatar--sm" id="displayAvatar"><i class="fas fa-user"></i></span>
+                                <div class="ws-chat-bubble">
+                                    <small id="displayName">Khách hàng hỏi</small>
+                                    <b id="displaySubject" class="d-block text-ink mb-1"></b>
+                                    <span id="displayMessage"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ws-chips mb-3">
+                            <button type="button" class="ws-chip" data-fill-target="#replyText" data-fill-value="Cảm ơn quý khách đã phản ánh. Nhân viên kỹ thuật sẽ có mặt kiểm tra trong vòng 24 giờ."><i class="fas fa-screwdriver-wrench"></i>Cử kỹ thuật</button>
+                            <button type="button" class="ws-chip" data-fill-target="#replyText" data-fill-value="Chúng tôi đã đối soát lại chỉ số đồng hồ và hóa đơn của quý khách. Kết quả: "><i class="fas fa-file-invoice-dollar"></i>Đối soát hóa đơn</button>
+                            <button type="button" class="ws-chip" data-fill-target="#replyText" data-fill-value="Sự cố đã được khắc phục. Rất mong quý khách thông cảm vì sự bất tiện vừa qua."><i class="fas fa-circle-check"></i>Đã khắc phục</button>
+                        </div>
+                        <div>
+                            <label class="form-label" for="replyText">Nội dung phản hồi</label>
+                            <textarea name="response" id="replyText" class="form-control" rows="5" placeholder="Nhập câu trả lời chi tiết tại đây..." required data-counter="#replyCounter"></textarea>
+                            <div class="ws-counter" id="replyCounter">0 ký tự</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Hủy bỏ</button>
+                        <button type="submit" class="btn btn-primary px-4" data-loading-text="Đang gửi..."><i class="fas fa-paper-plane me-2"></i>Gửi phản hồi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mở hộp thoại trả lời với dữ liệu lấy từ thuộc tính data-* của nút
+        function openReplyModal(btn) {
+            var name = btn.getAttribute('data-name') || 'Khách hàng';
+            document.getElementById('ticketIdInput').value = btn.getAttribute('data-id');
+            document.getElementById('displaySubject').textContent = btn.getAttribute('data-subject');
+            document.getElementById('displayMessage').textContent = btn.getAttribute('data-message');
+            document.getElementById('displayName').textContent = name + ' hỏi';
+            var av = document.getElementById('displayAvatar');
+            av.setAttribute('data-name', name);
+            av.removeAttribute('data-tone');
+            if (window.WS && WS.initAvatars) WS.initAvatars(av.parentElement);
+
+            // Đưa modal ra ngoài cùng <body> để không bị ảnh hưởng bởi hiệu ứng của khung nội dung
+            var modalElement = document.getElementById('replyModal');
+            document.body.appendChild(modalElement);
+            bootstrap.Modal.getOrCreateInstance(modalElement).show();
+            modalElement.addEventListener('shown.bs.modal', function () { document.getElementById('replyText').focus(); }, { once: true });
+        }
+    </script>
+
+</section>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Lịch sử thanh toán - WaterSys</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <div class="ws-page-header" data-reveal>
+        <div>
+            <div class="ws-eyebrow"><i class="fas fa-clock-rotate-left"></i> Lịch sử thanh toán</div>
+            <h1 class="ws-page-title">Lịch sử giao dịch</h1>
+            <p class="ws-page-subtitle">Các hóa đơn tiền nước đã thanh toán thành công — xem lại hoặc in biên lai điện tử bất cứ lúc nào.</p>
+        </div>
+        <div class="ws-page-actions">
+            <a th:href="@{/user/bills}" class="btn btn-light"><i class="fas fa-file-invoice me-2"></i>Hóa đơn cần thanh toán</a>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(historyBills)}" class="ws-card" data-reveal>
+        <div class="ws-empty">
+            <span class="ws-empty-icon"><i class="fas fa-receipt"></i></span>
+            <h5>Chưa có giao dịch</h5>
+            <p>Lịch sử thanh toán của bạn hiện đang trống. Các hóa đơn sau khi thanh toán sẽ được lưu tại đây.</p>
+            <a th:href="@{/user/bills}" class="btn btn-primary mt-3"><i class="fas fa-file-invoice me-2"></i>Xem hóa đơn</a>
+        </div>
+    </div>
+
+    <th:block th:unless="${#lists.isEmpty(historyBills)}"
+              th:with="moneyList=${historyBills.?[totalMoney != null].![totalMoney]},
+                       paidSum=${#lists.isEmpty(moneyList) ? 0 : #aggregates.sum(moneyList)},
+                       usageSum=${#aggregates.sum(historyBills.![newIndex - oldIndex])},
+                       paidN=${#lists.size(historyBills)}">
+
+        <div class="row g-3 g-xl-4">
+            <!-- TÓM TẮT -->
+            <div class="col-lg-4 order-lg-2">
+                <div class="ws-panel-dark mb-3" data-reveal>
+                    <div class="ws-stat-label" style="color: rgba(255,255,255,.7);">Tổng số tiền đã thanh toán</div>
+                    <div class="ws-stat-value text-white" style="font-size: 2.1rem;">
+                        <span th:attr="data-count=${paidSum}" th:text="${#numbers.formatDecimal(paidSum, 0, 'POINT', 0, 'COMMA')}">0</span><span class="ws-stat-unit" style="color: rgba(255,255,255,.6);">đ</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <span class="ws-glass-chip"><i class="fas fa-receipt"></i><span th:text="${paidN} + ' giao dịch'">0</span></span>
+                        <span class="ws-glass-chip"><i class="fas fa-droplet"></i><span th:text="${#numbers.formatDecimal(usageSum, 0, 'POINT', 0, 'COMMA')} + ' m³ nước'">0</span></span>
+                    </div>
+                    <div th:replace="~{fragments/ui :: bubbles}"></div>
+                    <div th:replace="~{fragments/ui :: waves('')}"></div>
+                </div>
+
+                <div class="ws-card" data-reveal style="--d: 1">
+                    <div class="ws-card-body">
+                        <div class="ws-section-label"><i class="fas fa-shield-halved text-success"></i> Biên lai điện tử</div>
+                        <ul class="ws-steps">
+                            <li><span>1</span><div>Mỗi giao dịch thành công đều có <b>biên lai điện tử</b> hợp lệ.</div></li>
+                            <li><span>2</span><div>Bấm <b>Biên lai</b> để xem chi tiết và in/lưu PDF.</div></li>
+                            <li><span>3</span><div>Cần đối soát? Gửi <a th:href="@{/user/support/create}">yêu cầu hỗ trợ</a> kèm mã hóa đơn.</div></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DÒNG THỜI GIAN -->
+            <div class="col-lg-8 order-lg-1">
+                <div class="ws-card mb-3" data-reveal>
+                    <div class="ws-toolbar">
+                        <div class="ws-input">
+                            <i class="fas fa-search"></i>
+                            <input type="search" class="form-control" placeholder="Tìm theo kỳ (VD: tháng 3/2026) hoặc mã hóa đơn..." data-search-target="#historyList" aria-label="Tìm giao dịch">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ws-timeline" id="historyList">
+                    <th:block th:each="bill, it : ${historyBills}">
+                        <div class="ws-tl-year" th:if="${it.first or historyBills[it.index - 1].year != bill.year}" th:text="'Năm ' + ${bill.year}">Năm 2026</div>
+                        <div class="ws-tl-item" data-item data-reveal
+                             th:attr="data-search=${'thang ' + bill.month + '/' + bill.year + ' t' + bill.month + ' #' + bill.id + ' ' + bill.id}">
+                            <div class="ws-tl-card">
+                                <span class="ws-period ws-period--success">
+                                    <b th:text="'T' + ${bill.month}">T10</b>
+                                    <small th:text="${bill.year}">2026</small>
+                                </span>
+                                <div class="flex-grow-1" style="min-width: 160px;">
+                                    <div class="ws-cell-title" th:text="'Hóa đơn tháng ' + ${bill.month} + '/' + ${bill.year}">Hóa đơn</div>
+                                    <div class="ws-cell-sub">
+                                        <span class="ws-id" th:text="'HĐ #' + ${bill.id}"></span>
+                                        <span><i class="fas fa-droplet me-1 text-info"></i><span th:text="${#numbers.formatDecimal(bill.newIndex - bill.oldIndex, 0, 'POINT', 0, 'COMMA')} + ' m³'"></span></span>
+                                        <span th:if="${bill.createdAt != null}"><i class="far fa-calendar me-1 opacity-50"></i><span th:text="${#temporals.format(bill.createdAt, 'dd/MM/yyyy HH:mm')}"></span></span>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="ws-money ws-money--paid ws-money--lg">
+                                        <span th:text="${#numbers.formatDecimal(bill.totalMoney, 0, 'POINT', 0, 'COMMA')}"></span><small>đ</small>
+                                    </div>
+                                    <span class="ws-status ws-status--success mt-1" style="font-size: .72rem;">Thành công</span>
+                                </div>
+                                <a th:href="@{/user/bill-detail/{id}(id=${bill.id})}" class="btn btn-light btn-sm">
+                                    <i class="fas fa-receipt me-2"></i>Biên lai
+                                </a>
+                            </div>
+                        </div>
+                    </th:block>
+                    <div data-filter-empty class="ws-filter-empty">
+                        <div class="ws-card ws-empty py-4">
+                            <span class="ws-empty-icon"><i class="fas fa-magnifying-glass"></i></span>
+                            <h5>Không tìm thấy giao dịch</h5>
+                            <p>Thử từ khóa khác, ví dụ "tháng 3" hoặc mã hóa đơn.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+</section>
+</body>
+</html>

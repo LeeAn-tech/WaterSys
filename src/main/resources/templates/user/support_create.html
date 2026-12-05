@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Gửi yêu cầu hỗ trợ - WaterSys</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <a th:href="@{/user/support}" class="ws-back"><i class="fas fa-arrow-left"></i> Quay lại danh sách yêu cầu</a>
+
+    <div class="ws-page-header" data-reveal>
+        <div>
+            <div class="ws-eyebrow"><i class="fas fa-paper-plane"></i> Dịch vụ khách hàng</div>
+            <h1 class="ws-page-title">Gửi yêu cầu hỗ trợ</h1>
+            <p class="ws-page-subtitle">Mô tả vấn đề bạn gặp phải — bộ phận chăm sóc khách hàng sẽ phản hồi trong thời gian sớm nhất.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8" data-reveal>
+            <div class="ws-card">
+                <div class="ws-card-body ws-card-body--lg">
+                    <form th:action="@{/user/support/create}" method="post">
+                        <div class="ws-form-section"><i class="fas fa-tags"></i> Chọn nhanh loại yêu cầu</div>
+                        <div class="ws-chips mb-4">
+                            <button type="button" class="ws-chip" data-fill-target="#subject" data-focus="#message" data-fill-value="Báo sự cố rò rỉ / vỡ đường ống"><i class="fas fa-faucet-drip"></i>Rò rỉ, vỡ ống</button>
+                            <button type="button" class="ws-chip" data-fill-target="#subject" data-focus="#message" data-fill-value="Báo mất nước / nước yếu"><i class="fas fa-droplet-slash"></i>Mất nước, nước yếu</button>
+                            <button type="button" class="ws-chip" data-fill-target="#subject" data-focus="#message" data-fill-value="Chất lượng nước (đục, có mùi)"><i class="fas fa-flask"></i>Chất lượng nước</button>
+                            <button type="button" class="ws-chip" data-fill-target="#subject" data-focus="#message" data-fill-value="Thắc mắc về hóa đơn / chỉ số đồng hồ"><i class="fas fa-file-invoice-dollar"></i>Hóa đơn, chỉ số</button>
+                            <button type="button" class="ws-chip" data-fill-target="#subject" data-focus="#message" data-fill-value="Đăng ký / điều chỉnh định mức nước"><i class="fas fa-file-contract"></i>Định mức nước</button>
+                            <button type="button" class="ws-chip" data-fill-target="#subject" data-focus="#message" data-fill-value="Yêu cầu khác"><i class="fas fa-ellipsis"></i>Khác</button>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label" for="subject">Chủ đề cần hỗ trợ <span class="text-danger">*</span></label>
+                            <div class="ws-input">
+                                <i class="fas fa-tag"></i>
+                                <input type="text" id="subject" name="subject" class="form-control form-control-lg" maxlength="255"
+                                       placeholder="VD: Báo hỏng đường ống, Sai lệch chỉ số nước..." required>
+                            </div>
+                        </div>
+                        <div class="mb-1">
+                            <label class="form-label" for="message">Nội dung chi tiết <span class="text-danger">*</span></label>
+                            <textarea id="message" name="message" class="form-control" rows="7" data-counter="#msgCounter"
+                                      placeholder="Mô tả chi tiết vấn đề, vị trí, thời điểm xảy ra, mã hóa đơn liên quan (nếu có)..." required></textarea>
+                            <div class="ws-counter" id="msgCounter">0 ký tự</div>
+                        </div>
+                        <div class="ws-form-actions">
+                            <a th:href="@{/user/support}" class="btn btn-light">Hủy</a>
+                            <button type="submit" class="btn btn-water btn-lg px-4" data-loading-text="Đang gửi yêu cầu...">
+                                Gửi yêu cầu ngay <i class="fas fa-paper-plane ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4" data-reveal style="--d: 1">
+            <div class="ws-card mb-3">
+                <div class="ws-card-body">
+                    <div class="ws-section-label"><i class="fas fa-lightbulb text-warning"></i> Mẹo để được xử lý nhanh</div>
+                    <ul class="ws-steps">
+                        <li><span>1</span><div>Ghi rõ <b>mã hóa đơn</b> hoặc <b>kỳ thu</b> nếu liên quan đến tiền nước.</div></li>
+                        <li><span>2</span><div>Mô tả <b>vị trí</b> và <b>thời điểm</b> nếu báo sự cố đường ống.</div></li>
+                        <li><span>3</span><div>Ghi chỉ số đồng hồ hiện tại để đối soát chính xác.</div></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="ws-panel-dark">
+                <h3 class="h6 fw-800 mb-1"><i class="fas fa-triangle-exclamation me-2" style="color: #ffc46b;"></i>Trường hợp khẩn cấp</h3>
+                <p class="small mb-3">Vỡ ống chính, ngập nước hoặc mất nước diện rộng — vui lòng gọi ngay:</p>
+                <a href="tel:0767895744" class="btn btn-white btn-sm"><i class="fas fa-phone-volume me-2"></i>076 789 5744</a>
+                <div th:replace="~{fragments/ui :: waves('')}"></div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

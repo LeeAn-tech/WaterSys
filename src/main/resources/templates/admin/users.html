@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/admin_layout}">
+<head>
+    <title>Hộ dùng nước - Quản trị WaterSys</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <div class="ws-page-header" data-reveal>
+        <div>
+            <div class="ws-eyebrow"><i class="fas fa-users"></i> Khách hàng</div>
+            <h1 class="ws-page-title">Hộ dùng nước</h1>
+            <p class="ws-page-subtitle">Quản lý hồ sơ, định mức nước, phân quyền và địa chỉ lắp đặt đồng hồ của các hộ.</p>
+        </div>
+        <div class="ws-page-actions">
+            <a th:href="@{/admin/users/export}" class="btn btn-outline-success"><i class="fas fa-file-excel me-2"></i>Xuất Excel</a>
+            <a th:href="@{/admin/users/add}" class="btn btn-water"><i class="fas fa-user-plus me-2"></i>Thêm khách hàng</a>
+        </div>
+    </div>
+
+    <th:block th:with="adminN=${#lists.size(users.?[role == 'ADMIN'])},
+                       quotaN=${#lists.size(users.?[quota > 0])},
+                       totalN=${#lists.size(users)}">
+        <div class="ws-summary mb-4" data-reveal-stagger>
+            <div class="ws-summary-item">
+                <span class="ws-stat-icon"><i class="fas fa-users"></i></span>
+                <div><small>Tổng tài khoản</small><b th:attr="data-count=${totalN}" th:text="${totalN}">0</b></div>
+            </div>
+            <div class="ws-summary-item">
+                <span class="ws-stat-icon ws-stat-icon--green"><i class="fas fa-house-chimney-user"></i></span>
+                <div><small>Hộ dùng nước</small><b th:attr="data-count=${totalN - adminN}" th:text="${totalN - adminN}">0</b></div>
+            </div>
+            <div class="ws-summary-item">
+                <span class="ws-stat-icon ws-stat-icon--cyan"><i class="fas fa-file-contract"></i></span>
+                <div><small>Có định mức</small><b th:attr="data-count=${quotaN}" th:text="${quotaN}">0</b></div>
+            </div>
+            <div class="ws-summary-item">
+                <span class="ws-stat-icon ws-stat-icon--red"><i class="fas fa-user-shield"></i></span>
+                <div><small>Quản trị viên</small><b th:attr="data-count=${adminN}" th:text="${adminN}">0</b></div>
+            </div>
+        </div>
+    </th:block>
+
+    <!-- BỘ LỌC -->
+    <div class="ws-card mb-4" data-reveal>
+        <div class="ws-toolbar">
+            <form th:action="@{/admin/users}" method="get" class="row g-2 align-items-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="ws-input">
+                        <i class="fas fa-search"></i>
+                        <input type="text" name="keyword" class="form-control" placeholder="Tìm theo tên, tài khoản hoặc ID..." th:value="${keyword}">
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <button type="submit" class="btn btn-dark w-100"><i class="fas fa-search me-2"></i>Tìm kiếm</button>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2" th:if="${keyword != null and keyword != ''}">
+                    <a th:href="@{/admin/users}" class="btn btn-light w-100"><i class="fas fa-rotate-left me-2"></i>Xóa lọc</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BẢNG DỮ LIỆU -->
+    <div class="ws-card ws-card--flush mb-4" data-reveal>
+        <div class="ws-card-header" th:unless="${#lists.isEmpty(users)}">
+            <div class="ws-tabs" data-filter-target="#userRows">
+                <button type="button" class="ws-tab active" data-filter="all">Tất cả <span class="count">0</span></button>
+                <button type="button" class="ws-tab" data-filter="USER" data-tone="success"><i class="fas fa-house-chimney-user"></i> Khách hàng <span class="count">0</span></button>
+                <button type="button" class="ws-tab" data-filter="ADMIN"><i class="fas fa-user-shield"></i> Quản trị <span class="count">0</span></button>
+            </div>
+            <div class="ws-input" style="min-width: 220px;">
+                <i class="fas fa-bolt"></i>
+                <input type="search" class="form-control" placeholder="Lọc nhanh (không dấu cũng được)..." data-search-target="#userRows" aria-label="Lọc nhanh khách hàng">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table ws-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Hồ sơ khách hàng</th>
+                        <th>Tên đăng nhập</th>
+                        <th>Địa chỉ lắp đặt</th>
+                        <th class="text-center">Định mức</th>
+                        <th class="text-center">Phân quyền</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="userRows">
+                    <tr th:if="${#lists.isEmpty(users)}" class="ws-empty-row">
+                        <td colspan="6">
+                            <div class="ws-empty">
+                                <span class="ws-empty-icon"><i class="fas fa-user-slash"></i></span>
+                                <h5>Không tìm thấy dữ liệu</h5>
+                                <p>Không có khách hàng nào khớp với tìm kiếm của bạn.</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr th:each="user : ${users}" data-item
+                        th:attr="data-status=${user.role},
+                                 data-search=${(user.fullName ?: '') + ' ' + user.username + ' #' + user.id + ' ' + (user.address ?: '')}">
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="ws-avatar" th:attr="data-name=${user.fullName ?: 'User'}"><i class="fas fa-user"></i></span>
+                                <div>
+                                    <div class="ws-cell-title" th:text="${user.fullName ?: 'Chưa có tên'}">Tên Khách</div>
+                                    <div class="ws-cell-sub"><span class="ws-id" th:text="'ID #' + ${user.id}">#1</span></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="ws-handle"><i class="fas fa-at"></i><span th:text="${user.username}">user123</span></span></td>
+                        <td style="max-width: 260px;">
+                            <div class="text-truncate text-muted" th:title="${user.address}"><i class="fas fa-location-dot me-1 opacity-50"></i><span th:text="${user.address ?: 'Chưa cập nhật'}">Hà Nội</span></div>
+                        </td>
+                        <td class="text-center">
+                            <span th:if="${user.quota > 0}" class="ws-volume" th:text="${user.quota} + ' m³'">16 m³</span>
+                            <span th:unless="${user.quota > 0}" class="text-muted small">Không</span>
+                        </td>
+                        <td class="text-center">
+                            <span th:if="${user.role == 'ADMIN'}" class="ws-status ws-status--danger">Quản trị viên</span>
+                            <span th:if="${user.role == 'USER'}" class="ws-status ws-status--success">Khách hàng</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="ws-actions">
+                                <a th:if="${user.role == 'USER'}" th:href="@{/admin/create-bill/{id}(id=${user.id})}" class="ws-icon-btn ws-icon-btn--primary"
+                                   data-bs-toggle="tooltip" title="Ghi chỉ số nước" aria-label="Ghi chỉ số nước"><i class="fas fa-pen-nib"></i></a>
+                                <a th:href="@{/admin/users/edit/{id}(id=${user.id})}" class="ws-icon-btn ws-icon-btn--warning"
+                                   data-bs-toggle="tooltip" title="Chỉnh sửa" aria-label="Chỉnh sửa"><i class="fas fa-user-pen"></i></a>
+                                <a th:href="@{/admin/users/delete/{id}(id=${user.id})}" class="ws-icon-btn ws-icon-btn--danger"
+                                   data-confirm-title="Xác nhận xóa tài khoản?"
+                                   th:attr="data-confirm=${'Toàn bộ dữ liệu của ' + (user.fullName ?: 'khách hàng') + ' sẽ bị xóa, bao gồm mọi hóa đơn tiền nước liên quan. Hành động này không thể hoàn tác.'}"
+                                   data-confirm-ok="Tiến hành xóa"
+                                   data-bs-toggle="tooltip" title="Xóa tài khoản" aria-label="Xóa tài khoản"><i class="fas fa-trash-alt"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr data-filter-empty class="ws-filter-empty ws-empty-row">
+                        <td colspan="6">
+                            <div class="ws-empty py-4">
+                                <span class="ws-empty-icon"><i class="fas fa-magnifying-glass"></i></span>
+                                <h5>Không có khách hàng phù hợp</h5>
+                                <p>Thử đổi tab hoặc từ khóa lọc nhanh.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="ws-card-footer d-flex justify-content-between align-items-center" th:if="${totalPages > 1}">
+            <small class="text-muted fw-semibold">Trang <span class="text-primary" th:text="${currentPage}"></span> / <span th:text="${totalPages}"></span></small>
+            <nav aria-label="Phân trang">
+                <ul class="pagination pagination-sm m-0">
+                    <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/users(page=${currentPage - 1}, keyword=${keyword})}"><i class="fas fa-chevron-left"></i></a>
+                    </li>
+                    <li class="page-item active"><span class="page-link" th:text="${currentPage}">1</span></li>
+                    <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/users(page=${currentPage + 1}, keyword=${keyword})}"><i class="fas fa-chevron-right"></i></a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+</section>
+</body>
+</html>

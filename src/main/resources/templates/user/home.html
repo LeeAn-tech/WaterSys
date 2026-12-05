@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Bảng điều khiển - WaterSys</title>
+</head>
+<body>
+<section layout:fragment="content">
+<th:block th:with="latest=${#lists.isEmpty(allBills) ? null : allBills[0]},
+                  prev=${#lists.size(allBills) > 1 ? allBills[1] : null},
+                  latestUsage=${latest != null ? latest.newIndex - latest.oldIndex : 0},
+                  prevUsage=${prev != null ? prev.newIndex - prev.oldIndex : 0},
+                  quota=${user.quota},
+                  firstUnpaid=${#lists.isEmpty(unpaidBills) ? null : unpaidBills[0]}">
+
+    <!-- ================= BANNER CHÀO MỪNG ================= -->
+    <div class="ws-welcome" data-reveal>
+        <div class="ws-welcome-kicker"><i class="fas fa-droplet"></i> Cổng khách hàng · Mã KH <span th:text="'#' + ${user.id}">#1</span></div>
+        <h1><span data-ws-greeting>Xin chào</span>, <span class="ws-hl" th:text="${user.fullName}">Khách hàng</span>!</h1>
+        <p th:if="${unpaidCount > 0}">
+            Bạn đang có <b class="text-white" th:text="${unpaidCount}">0</b> hóa đơn chưa thanh toán với tổng số tiền
+            <b class="text-white" th:text="${#numbers.formatDecimal(totalDebt, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</b>.
+            Thanh toán sớm để tránh gián đoạn cấp nước.
+        </p>
+        <p th:if="${unpaidCount == 0 and !#lists.isEmpty(allBills)}">
+            Tuyệt vời! Mọi hóa đơn tiền nước của bạn đã được thanh toán đầy đủ. Cảm ơn bạn đã đồng hành cùng WaterSys.
+        </p>
+        <p th:if="${unpaidCount == 0 and #lists.isEmpty(allBills)}">
+            Chào mừng bạn đến với WaterSys! Hóa đơn đầu tiên sẽ xuất hiện tại đây sau kỳ ghi chỉ số đồng hồ nước.
+        </p>
+
+        <div class="ws-welcome-chips">
+            <span class="ws-glass-chip"><i class="fas fa-location-dot"></i><span th:text="${user.address ?: 'Chưa cập nhật địa chỉ'}">Địa chỉ</span></span>
+            <span class="ws-glass-chip" th:if="${quota > 0}"><i class="fas fa-file-contract"></i>Định mức <span th:text="${quota} + ' m³/tháng'">16 m³</span></span>
+            <span class="ws-glass-chip ws-glass-chip--warn" th:if="${unpaidCount > 0}"><i class="fas fa-bell"></i><span th:text="${unpaidCount} + ' hóa đơn chờ thanh toán'"></span></span>
+            <span class="ws-glass-chip ws-glass-chip--ok" th:unless="${unpaidCount > 0}"><i class="fas fa-circle-check"></i>Không có dư nợ</span>
+        </div>
+
+        <div class="ws-welcome-actions">
+            <a th:if="${firstUnpaid != null}" th:href="@{/user/pay-bill/{id}(id=${firstUnpaid.id})}" class="btn btn-water btn-lg">
+                <i class="fas fa-qrcode me-2"></i>Thanh toán ngay
+            </a>
+            <a th:href="@{/user/bills}" class="btn btn-ghost-light btn-lg">
+                <i class="fas fa-file-invoice me-2"></i>Xem hóa đơn
+            </a>
+        </div>
+
+        <div th:replace="~{fragments/ui :: drop}"></div>
+        <div th:replace="~{fragments/ui :: bubbles}"></div>
+        <div th:replace="~{fragments/ui :: waves('ws-waves--bg')}"></div>
+    </div>
+
+    <!-- ================= CHỈ SỐ NHANH ================= -->
+    <div class="row g-3 g-xl-4 mb-4 ws-overlap" data-reveal-stagger>
+        <div class="col-sm-6 col-xl-3">
+            <div class="ws-stat ws-stat--stack">
+                <span class="ws-stat-icon ws-stat-icon--red"><i class="fas fa-wallet"></i></span>
+                <div class="ws-stat-body">
+                    <div class="ws-stat-label">Tổng dư nợ</div>
+                    <div class="ws-stat-value">
+                        <span th:attr="data-count=${totalDebt}" th:text="${#numbers.formatDecimal(totalDebt, 0, 'POINT', 0, 'COMMA')}">0</span><span class="ws-stat-unit">đ</span>
+                    </div>
+                    <div class="ws-stat-foot">
+                        <span th:text="${unpaidCount > 0 ? 'Cần thanh toán' : 'Đã thanh toán đủ'}">Cần thanh toán</span>
+                        <span class="ws-trend" th:classappend="${unpaidCount > 0 ? 'ws-trend--warn' : 'ws-trend--good'}">
+                            <i class="fas" th:classappend="${unpaidCount > 0 ? 'fa-clock' : 'fa-check'}"></i>
+                            <span th:text="${unpaidCount > 0 ? 'Chờ xử lý' : 'Hoàn tất'}">Chờ xử lý</span>
+                        </span>
+                    </div>
+                </div>
+                <svg class="ws-stat-deco ws-stat-deco--red" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0,30 C40,10 80,44 120,26 C160,10 180,20 200,16 L200,46 L0,46 Z"/></svg>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="ws-stat ws-stat--stack">
+                <span class="ws-stat-icon ws-stat-icon--amber"><i class="fas fa-file-invoice-dollar"></i></span>
+                <div class="ws-stat-body">
+                    <div class="ws-stat-label">Hóa đơn chờ thanh toán</div>
+                    <div class="ws-stat-value">
+                        <span th:attr="data-count=${unpaidCount}" th:text="${unpaidCount}">0</span><span class="ws-stat-unit">hóa đơn</span>
+                    </div>
+                    <div class="ws-stat-foot">
+                        <span>Trên tổng <b class="text-ink" th:text="${#lists.size(allBills)}">0</b> kỳ hóa đơn</span>
+                    </div>
+                </div>
+                <svg class="ws-stat-deco ws-stat-deco--amber" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0,24 C40,40 90,8 130,24 C165,38 185,22 200,20 L200,46 L0,46 Z"/></svg>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="ws-stat ws-stat--stack">
+                <span class="ws-stat-icon ws-stat-icon--cyan"><i class="fas fa-droplet"></i></span>
+                <div class="ws-stat-body">
+                    <div class="ws-stat-label">Tiêu thụ kỳ gần nhất</div>
+                    <div class="ws-stat-value">
+                        <span th:attr="data-count=${latestUsage}, data-decimals=1" th:text="${#numbers.formatDecimal(latestUsage, 0, 'POINT', 0, 'COMMA')}">0</span><span class="ws-stat-unit">m³</span>
+                    </div>
+                    <div class="ws-stat-foot">
+                        <span th:text="${latest != null ? 'Tháng ' + latest.month + '/' + latest.year : 'Chưa có dữ liệu'}">Tháng</span>
+                        <th:block th:if="${prev != null and prevUsage > 0}"
+                                  th:with="delta=${(latestUsage - prevUsage) * 100.0 / prevUsage}">
+                            <span class="ws-trend" th:classappend="${delta > 0 ? 'ws-trend--up' : (delta < 0 ? 'ws-trend--down' : '')}"
+                                  th:title="'So với tháng ' + ${prev.month} + '/' + ${prev.year}">
+                                <i class="fas" th:classappend="${delta > 0 ? 'fa-arrow-trend-up' : (delta < 0 ? 'fa-arrow-trend-down' : 'fa-minus')}"></i>
+                                <span th:text="${#numbers.formatDecimal(delta < 0 ? -delta : delta, 0, 'POINT', 0, 'COMMA')} + '%'">0%</span>
+                            </span>
+                        </th:block>
+                    </div>
+                </div>
+                <svg class="ws-stat-deco" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0,28 C30,14 70,40 110,24 C150,8 175,26 200,18 L200,46 L0,46 Z"/></svg>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="ws-stat ws-stat--stack">
+                <span class="ws-stat-icon ws-stat-icon--green"><i class="fas fa-file-contract"></i></span>
+                <div class="ws-stat-body">
+                    <div class="ws-stat-label">Định mức nước đăng ký</div>
+                    <div class="ws-stat-value">
+                        <span th:attr="data-count=${quota}" th:text="${quota}">0</span><span class="ws-stat-unit">m³/tháng</span>
+                    </div>
+                    <div class="ws-stat-foot">
+                        <span th:text="${quota > 0 ? 'Giá 7.000 đ/m³' : 'Chưa đăng ký'}">Giá</span>
+                        <a th:href="@{/user/profile}" class="ws-card-link small">Cập nhật <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+                <svg class="ws-stat-deco ws-stat-deco--green" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0,20 C45,36 85,6 125,22 C160,36 182,24 200,26 L200,46 L0,46 Z"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= BIỂU ĐỒ TIÊU THỤ + ĐỒNG HỒ MỰC NƯỚC ================= -->
+    <div class="row g-3 g-xl-4 mb-4">
+        <div class="col-lg-8" data-reveal>
+            <div class="ws-card h-100">
+                <div class="ws-card-header">
+                    <h2 class="ws-card-title">
+                        <span class="ws-title-icon"><i class="fas fa-chart-column"></i></span>
+                        <span>Lượng nước tiêu thụ (m³)<small>12 kỳ hóa đơn gần nhất · rê chuột vào cột để xem chi tiết</small></span>
+                    </h2>
+                    <a th:href="@{/user/bills}" class="ws-card-link">Tất cả hóa đơn <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="ws-card-body">
+                    <div class="ws-chart" data-chart aria-label="Biểu đồ lượng nước tiêu thụ theo tháng"
+                         data-source="#usageTable" data-reverse data-limit="12" data-format="m3"
+                         data-series='[{"key":"usage","name":"Tiêu thụ","color":"#0a72ae"}]'
+                         data-extras='[{"key":"money","name":"Thành tiền","format":"money"}]'
+                         data-empty="Chưa có hóa đơn nào để vẽ biểu đồ tiêu thụ."></div>
+
+                    <details class="ws-data-table mt-2" th:unless="${#lists.isEmpty(allBills)}">
+                        <summary><i class="fas fa-chevron-right"></i> Xem dạng bảng số liệu</summary>
+                        <div class="table-responsive">
+                            <table id="usageTable">
+                                <thead><tr><th>Kỳ</th><th class="text-end">Chỉ số cũ → mới</th><th class="text-end">Tiêu thụ</th><th class="text-end">Thành tiền</th></tr></thead>
+                                <tbody>
+                                    <tr th:each="b : ${allBills}"
+                                        th:attr="data-month=${b.month}, data-year=${b.year}, data-usage=${b.newIndex - b.oldIndex}, data-money=${b.totalMoney}">
+                                        <td th:text="'Tháng ' + ${b.month} + '/' + ${b.year}">Tháng</td>
+                                        <td class="text-end" th:text="${#numbers.formatDecimal(b.oldIndex, 0, 'POINT', 0, 'COMMA')} + ' → ' + ${#numbers.formatDecimal(b.newIndex, 0, 'POINT', 0, 'COMMA')}"></td>
+                                        <td class="text-end" th:text="${#numbers.formatDecimal(b.newIndex - b.oldIndex, 0, 'POINT', 0, 'COMMA')} + ' m³'"></td>
+                                        <td class="text-end" th:text="${b.totalMoney != null ? #numbers.formatDecimal(b.totalMoney, 0, 'POINT', 0, 'COMMA') + ' đ' : '—'}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4" data-reveal style="--d: 1">
+            <div class="ws-card h-100">
+                <div class="ws-card-header">
+                    <h2 class="ws-card-title">
+                        <span class="ws-title-icon"><i class="fas fa-glass-water"></i></span>
+                        <span>Mức sử dụng kỳ này<small th:text="${latest != null ? 'Tháng ' + latest.month + '/' + latest.year : 'Chưa có kỳ hóa đơn'}">Tháng</small></span>
+                    </h2>
+                </div>
+                <div class="ws-card-body">
+                    <th:block th:if="${latest != null}"
+                              th:with="avgUsage=${#aggregates.avg(allBills.![newIndex - oldIndex])},
+                                       level=${quota > 0 ? latestUsage * 100.0 / quota : (avgUsage > 0 ? latestUsage * 50.0 / avgUsage : 0)},
+                                       over=${quota > 0 and latestUsage > quota}">
+                        <div class="d-flex justify-content-center mb-4">
+                            <div class="ws-liquid" th:attr="data-level=${level > 100 ? 100 : level}" th:classappend="${over ? 'is-over' : ''}"
+                                 role="img" th:aria-label="'Tiêu thụ ' + ${latestUsage} + ' mét khối'">
+                                <span class="ws-liquid-wave ws-liquid-wave--back"></span>
+                                <span class="ws-liquid-wave"></span>
+                                <span class="ws-liquid-gloss"></span>
+                                <div class="ws-liquid-label">
+                                    <b th:text="${#numbers.formatDecimal(latestUsage, 0, 'POINT', 0, 'COMMA')}">0</b>
+                                    <small th:text="${quota > 0 ? 'm³ / ' + quota + ' m³ định mức' : 'm³ tiêu thụ'}">m³</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ws-gauge-legend">
+                            <div><span>Chỉ số đồng hồ</span><b th:text="${#numbers.formatDecimal(latest.oldIndex, 0, 'POINT', 0, 'COMMA')} + ' → ' + ${#numbers.formatDecimal(latest.newIndex, 0, 'POINT', 0, 'COMMA')}">0 → 0</b></div>
+                            <div th:if="${quota > 0}">
+                                <span>So với định mức</span>
+                                <b th:if="${over}" class="text-danger" th:text="'Vượt ' + ${#numbers.formatDecimal(latestUsage - quota, 0, 'POINT', 0, 'COMMA')} + ' m³'">Vượt</b>
+                                <b th:unless="${over}" class="text-success" th:text="'Còn ' + ${#numbers.formatDecimal(quota - latestUsage, 0, 'POINT', 0, 'COMMA')} + ' m³'">Còn</b>
+                            </div>
+                            <div><span>Trung bình mỗi kỳ</span><b th:text="${#numbers.formatDecimal(avgUsage, 0, 'POINT', 1, 'COMMA')} + ' m³'">0 m³</b></div>
+                            <div><span>Thành tiền kỳ này</span><b th:text="${latest.totalMoney != null ? #numbers.formatDecimal(latest.totalMoney, 0, 'POINT', 0, 'COMMA') + ' đ' : '—'}">0 đ</b></div>
+                        </div>
+                    </th:block>
+                    <div th:if="${latest == null}" class="ws-empty py-4">
+                        <span class="ws-empty-icon"><i class="fas fa-gauge-simple"></i></span>
+                        <h5>Chưa có chỉ số</h5>
+                        <p>Đồng hồ mực nước sẽ hiển thị sau khi có kỳ hóa đơn đầu tiên.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= HÓA ĐƠN CẦN THANH TOÁN + TIỆN ÍCH ================= -->
+    <div class="row g-3 g-xl-4 mb-4">
+        <div class="col-xl-8" data-reveal>
+            <div class="ws-card ws-card--flush mb-3 mb-xl-4">
+                <div class="ws-card-header">
+                    <h2 class="ws-card-title">
+                        <span class="ws-title-icon ws-title-icon--warning"><i class="fas fa-clipboard-list"></i></span>
+                        <span>Hóa đơn cần thanh toán<small>Thanh toán qua VietQR / Ví điện tử, xác nhận tức thì</small></span>
+                    </h2>
+                    <span class="ws-status ws-status--warning" th:if="${unpaidCount > 0}" th:text="${unpaidCount} + ' hóa đơn'">0</span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(unpaidBills)}" class="ws-empty ws-empty--success">
+                    <span class="ws-empty-icon"><i class="fas fa-face-smile-beam"></i></span>
+                    <h5>Bạn không còn khoản nợ nào!</h5>
+                    <p>Mọi hóa đơn tiền nước đều đã được thanh toán đầy đủ. Hẹn gặp lại bạn ở kỳ tiếp theo.</p>
+                </div>
+
+                <div th:unless="${#lists.isEmpty(unpaidBills)}" class="table-responsive">
+                    <table class="table ws-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Kỳ thu</th>
+                                <th class="text-center">Chỉ số · Tiêu thụ</th>
+                                <th class="text-end">Thành tiền</th>
+                                <th class="text-center">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="bill : ${unpaidBills}">
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span class="ws-period">
+                                            <b th:text="'T' + ${bill.month}">T10</b>
+                                            <small th:text="${bill.year}">2026</small>
+                                        </span>
+                                        <div>
+                                            <div class="ws-cell-title">Tháng <span th:text="${bill.month} + '/' + ${bill.year}"></span></div>
+                                            <div class="ws-cell-sub"><span class="ws-id" th:text="'HĐ #' + ${bill.id}"></span></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-inline-flex flex-column align-items-center gap-1">
+                                        <span class="ws-meter">
+                                            <span class="old" th:text="${#numbers.formatDecimal(bill.oldIndex, 0, 'POINT', 0, 'COMMA')}"></span>
+                                            <i class="fas fa-arrow-right"></i>
+                                            <span class="new" th:text="${#numbers.formatDecimal(bill.newIndex, 0, 'POINT', 0, 'COMMA')}"></span>
+                                        </span>
+                                        <span class="ws-volume"><i class="fas fa-droplet"></i> <span th:text="${#numbers.formatDecimal(bill.newIndex - bill.oldIndex, 0, 'POINT', 0, 'COMMA')}"></span> m³</span>
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <span class="ws-money ws-money--due ws-money--lg">
+                                        <span th:text="${#numbers.formatDecimal(bill.totalMoney, 0, 'POINT', 0, 'COMMA')}"></span><small>đ</small>
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <a th:href="@{/user/pay-bill/{id}(id=${bill.id})}" class="btn btn-primary btn-sm px-3">
+                                        <i class="fas fa-qrcode me-2"></i>Thanh toán
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ================= MẸO TIẾT KIỆM NƯỚC ================= -->
+            <div class="ws-section-title-sm">
+                <h2><span class="ws-title-icon ws-title-icon--success"><i class="fas fa-leaf"></i></span> Mẹo sử dụng nước tiết kiệm</h2>
+            </div>
+            <div class="row g-3 g-xl-4" data-reveal-stagger>
+                <div class="col-md-4">
+                    <div class="ws-stat ws-stat--stack h-100">
+                        <span class="ws-stat-icon ws-stat-icon--cyan"><i class="fas fa-faucet-drip"></i></span>
+                        <div class="ws-stat-body">
+                            <div class="ws-cell-title mb-1">Kiểm tra rò rỉ định kỳ</div>
+                            <div class="ws-stat-note mt-0">Một vòi rỉ nhỏ giọt có thể lãng phí tới 1.000 lít nước mỗi tháng. Khóa hết vòi và xem đồng hồ có quay không.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="ws-stat ws-stat--stack h-100">
+                        <span class="ws-stat-icon ws-stat-icon--green"><i class="fas fa-shower"></i></span>
+                        <div class="ws-stat-body">
+                            <div class="ws-cell-title mb-1">Tắm vòi sen thay bồn</div>
+                            <div class="ws-stat-note mt-0">Tắm vòi sen 5 phút chỉ dùng khoảng 1/3 lượng nước so với tắm bồn đầy.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="ws-stat ws-stat--stack h-100">
+                        <span class="ws-stat-icon ws-stat-icon--amber"><i class="fas fa-recycle"></i></span>
+                        <div class="ws-stat-body">
+                            <div class="ws-cell-title mb-1">Tái sử dụng nước</div>
+                            <div class="ws-stat-note mt-0">Dùng nước vo gạo, rửa rau để tưới cây — vừa tiết kiệm vừa tốt cho cây trồng.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4" data-reveal style="--d: 1">
+            <div class="ws-card mb-3 mb-xl-4">
+                <div class="ws-card-body">
+                    <div class="ws-stat-label mb-3">Tiện ích nhanh</div>
+                    <div class="ws-quick-grid">
+                        <a th:href="@{/user/bills}" class="ws-quick">
+                            <span class="ws-stat-icon" style="width: 38px; height: 38px; border-radius: 11px; font-size: .95rem;"><i class="fas fa-file-invoice"></i></span>
+                            <span>Hóa đơn<small>Tra cứu, thanh toán</small></span>
+                        </a>
+                        <a th:href="@{/user/history}" class="ws-quick">
+                            <span class="ws-stat-icon ws-stat-icon--green" style="width: 38px; height: 38px; border-radius: 11px; font-size: .95rem;"><i class="fas fa-receipt"></i></span>
+                            <span>Lịch sử<small>Biên lai đã nộp</small></span>
+                        </a>
+                        <a th:href="@{/user/support/create}" class="ws-quick">
+                            <span class="ws-stat-icon ws-stat-icon--amber" style="width: 38px; height: 38px; border-radius: 11px; font-size: .95rem;"><i class="fas fa-triangle-exclamation"></i></span>
+                            <span>Báo sự cố<small>Rò rỉ, mất nước</small></span>
+                        </a>
+                        <a th:href="@{/user/profile}" class="ws-quick">
+                            <span class="ws-stat-icon ws-stat-icon--cyan" style="width: 38px; height: 38px; border-radius: 11px; font-size: .95rem;"><i class="fas fa-user-gear"></i></span>
+                            <span>Hồ sơ<small>Định mức, mật khẩu</small></span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ws-panel-dark">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="ws-glass-chip"><i class="fas fa-tags"></i>Biểu giá nước sinh hoạt</span>
+                </div>
+                <table class="ws-price-table" style="color: rgba(255,255,255,.75);">
+                    <tr><td>Trong định mức</td><td class="text-white">7.000 đ/m³</td></tr>
+                    <tr><td>Vượt / không định mức</td><td class="text-white">15.000 đ/m³</td></tr>
+                    <tr><td>Thuế GTGT tiền nước</td><td class="text-white">5%</td></tr>
+                    <tr><td>Phí dịch vụ thoát nước</td><td class="text-white">25% <small class="opacity-75">(+8% VAT)</small></td></tr>
+                </table>
+                <div th:replace="~{fragments/ui :: waves('')}"></div>
+            </div>
+        </div>
+    </div>
+
+</th:block>
+</section>
+</body>
+</html>

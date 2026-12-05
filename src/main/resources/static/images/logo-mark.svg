@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="WaterSys">
+  <title>WaterSys</title>
+  <defs>
+    <linearGradient id="wsDrop" x1="20" y1="4" x2="46" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5cd6f7"/>
+      <stop offset=".5" stop-color="#18a2dc"/>
+      <stop offset="1" stop-color="#0a6cab"/>
+    </linearGradient>
+    <linearGradient id="wsWave" x1="8" y1="46" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0f86c4"/>
+      <stop offset=".5" stop-color="#22b0e4"/>
+      <stop offset="1" stop-color="#0f86c4"/>
+    </linearGradient>
+  </defs>
+  <!-- Giọt nước -->
+  <path fill="url(#wsDrop)" d="M32 2.5c-1 0-18 19.6-18 32.4C14 45 22 52.5 32 52.5S50 45 50 34.9C50 22.1 33 2.5 32 2.5z"/>
+  <!-- Vòng sóng nâng đỡ -->
+  <path fill="url(#wsWave)" d="M7.5 43.5c1.3 9.6 11.6 17 24.5 17s23.2-7.4 24.5-17c-3.2 6.6-12.9 11.3-24.5 11.3S10.7 50.1 7.5 43.5z"/>
+  <!-- Vệt phản chiếu -->
+  <path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-opacity=".95" d="M19.9 38.6A13 13 0 0 0 28.4 47.6"/>
+  <!-- Ánh lấp lánh -->
+  <path fill="#fff" d="M35 22.5Q35.9 29.1 42.5 30Q35.9 30.9 35 37.5Q34.1 30.9 27.5 30Q34.1 29.1 35 22.5Z"/>
+  <path fill="#fff" d="M40.8 16.3Q41.2 19.1 44 19.5Q41.2 19.9 40.8 22.7Q40.4 19.9 37.6 19.5Q40.4 19.1 40.8 16.3Z"/>
+</svg>

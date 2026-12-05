@@ -1,5 +1,24 @@
-<footer th:fragment="footer" class="bg-dark text-white text-center py-3 mt-auto">
-    <div class="container">
-        <small>Bản quyền &copy; 2024 Water Management System</small>
-    </div>
-</footer>
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+    <!-- Lưu ý: cần nạp /css/watersys.css ở trang sử dụng fragment này -->
+    <footer th:fragment="footer" class="ws-card mt-auto" style="padding: 1rem 1.5rem;">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-2 small text-muted">
+                <img th:src="@{/images/logo-mark.svg}" alt="" width="24" height="24">
+                <span>&copy; <span th:text="${#temporals.year(#temporals.createNow())}">2026</span>
+                    <b class="text-ink">WaterSys</b>. Thiết kế với <i class="fas fa-heart text-danger mx-1"></i> cho Đồ án môn học.</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-3 small">
+                <a href="#" class="ws-link-muted">Hỗ trợ kỹ thuật</a>
+                <a href="#" class="ws-link-muted">Chính sách bảo mật</a>
+                <a href="#" class="ws-icon-btn" title="Facebook" style="width: 32px; height: 32px;"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="ws-icon-btn" title="Github" style="width: 32px; height: 32px;"><i class="fab fa-github"></i></a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

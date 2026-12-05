@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/admin_layout}">
+<head>
+    <title>Ghi chỉ số nước - Quản trị WaterSys</title>
+</head>
+<body>
+<section layout:fragment="content">
+<th:block th:with="quota=${customer != null ? customer.quota : 0},
+                   lastUsage=${lastBill != null ? lastBill.newIndex - lastBill.oldIndex : 0}">
+
+    <a th:href="@{/admin/bills/create}" class="ws-back"><i class="fas fa-arrow-left"></i> Chọn hộ khác</a>
+
+    <div class="ws-page-header" data-reveal>
+        <div>
+            <div class="ws-eyebrow"><i class="fas fa-pen-nib"></i> Ghi chỉ số nước</div>
+            <h1 class="ws-page-title">Lập hóa đơn kỳ mới</h1>
+            <p class="ws-page-subtitle">Nhập chỉ số đồng hồ — hệ thống tạm tính tiền nước theo định mức ngay khi bạn gõ.</p>
+        </div>
+    </div>
+
+    <div class="ws-card mb-4" data-reveal>
+        <div class="ws-card-body py-3">
+            <ol class="ws-stepper" aria-label="Các bước lập hóa đơn">
+                <li class="is-done">Chọn hộ dùng nước</li>
+                <li class="is-active">Nhập chỉ số đồng hồ</li>
+                <li>Hệ thống tính tiền</li>
+                <li>Thu tiền &amp; in hóa đơn</li>
+            </ol>
+        </div>
+    </div>
+
+    <form th:action="@{/admin/create-bill}" th:object="${bill}" method="post" id="billForm"
+          th:attr="data-quota=${quota}, data-last-usage=${lastUsage}">
+        <input type="hidden" th:field="*{userId}" />
+        <input type="hidden" th:field="*{fullName}" />
+        <input type="hidden" th:field="*{username}" />
+
+        <div class="row g-4">
+            <!-- ========== CỘT TRÁI: KHÁCH HÀNG + TẠM TÍNH ========== -->
+            <div class="col-lg-5 col-xl-4" data-reveal>
+                <div class="ws-card ws-card--flush mb-4">
+                    <div class="ws-cover" style="height: 92px;">
+                        <div th:replace="~{fragments/ui :: waves('ws-waves--surface ws-waves--sm')}"></div>
+                    </div>
+                    <div class="px-4 pb-4 text-center" style="margin-top: -46px; position: relative; z-index: 2;">
+                        <span class="ws-avatar ws-avatar--lg ws-avatar-ring" style="--ws-av-size: 84px; font-size: 1.8rem;" th:attr="data-name=${bill.fullName}"><i class="fas fa-user"></i></span>
+                        <h2 class="h5 fw-800 mt-3 mb-1" th:text="${bill.fullName}">Tên khách hàng</h2>
+                        <div class="ws-handle justify-content-center"><i class="fas fa-at"></i><span th:text="${bill.username}">username</span></div>
+                    </div>
+                    <div class="px-4 pb-4">
+                        <dl class="ws-dl pt-3 border-top">
+                            <div class="ws-dl-row pt-3"><dt>Mã khách hàng</dt><dd class="text-primary" th:text="'#' + ${bill.userId}">#1</dd></div>
+                            <div class="ws-dl-row"><dt>Địa chỉ lắp đặt</dt><dd th:text="${customer?.address ?: 'Chưa cập nhật'}">Địa chỉ</dd></div>
+                            <div class="ws-dl-row"><dt>Định mức</dt><dd th:text="${quota > 0 ? quota + ' m³/tháng' : 'Không đăng ký'}">16 m³</dd></div>
+                            <div class="ws-dl-row" th:if="${lastBill != null}">
+                                <dt>Kỳ gần nhất</dt>
+                                <dd th:text="'T' + ${lastBill.month} + '/' + ${lastBill.year} + ' · ' + ${#numbers.formatDecimal(lastUsage, 0, 'POINT', 0, 'COMMA')} + ' m³'">T1/2026</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+
+                <div class="ws-card">
+                    <div class="ws-card-header">
+                        <h2 class="ws-card-title">
+                            <span class="ws-title-icon ws-title-icon--success"><i class="fas fa-calculator"></i></span>
+                            <span>Tạm tính hóa đơn<small>Số tiền chính thức do hệ thống tính khi lưu</small></span>
+                        </h2>
+                    </div>
+                    <div class="ws-card-body">
+                        <div class="ws-tier mb-3">
+                            <div class="ws-split" aria-hidden="true">
+                                <span id="tierQuota" style="background: var(--ws-primary);"></span>
+                                <span id="tierExcess" style="background: var(--ws-unpaid);"></span>
+                            </div>
+                        </div>
+                        <div class="ws-legend mb-3" style="font-size: .76rem;">
+                            <span><i class="ws-swatch" style="background: var(--ws-primary);"></i>Trong định mức · 7.000 đ: <b class="text-ink" id="qtyQuota">0</b></span>
+                            <span><i class="ws-swatch" style="background: var(--ws-unpaid);"></i>Giá 15.000 đ: <b class="text-ink" id="qtyExcess">0</b></span>
+                        </div>
+                        <dl class="ws-estimate">
+                            <div><dt>Tiền nước</dt><dd id="estWater">0 đ</dd></div>
+                            <div><dt>Thuế GTGT (5%)</dt><dd id="estTax">0 đ</dd></div>
+                            <div><dt>Phí thoát nước (25%)</dt><dd id="estDrain">0 đ</dd></div>
+                            <div><dt>Thuế phí thoát nước (8%)</dt><dd id="estDrainTax">0 đ</dd></div>
+                            <div class="is-total"><dt>Tổng tạm tính</dt><dd id="estTotal">0 đ</dd></div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== CỘT PHẢI: NHẬP CHỈ SỐ ========== -->
+            <div class="col-lg-7 col-xl-8" data-reveal style="--d: 1">
+                <div class="ws-card">
+                    <div class="ws-card-header">
+                        <h2 class="ws-card-title">
+                            <span class="ws-title-icon"><i class="fas fa-file-signature"></i></span>
+                            <span>Nhập chỉ số đồng hồ nước<small>Chỉ số cũ được lấy tự động từ kỳ gần nhất (có thể chỉnh sửa)</small></span>
+                        </h2>
+                    </div>
+
+                    <div class="ws-card-body ws-card-body--lg">
+                        <div class="ws-form-section"><i class="fas fa-calendar-days"></i> Kỳ thu</div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-6">
+                                <label class="form-label" for="month">Tháng</label>
+                                <div class="ws-input">
+                                    <i class="fas fa-calendar-days"></i>
+                                    <select class="form-select fw-semibold" th:field="*{month}">
+                                        <option th:each="m : ${#numbers.sequence(1, 12)}" th:value="${m}" th:text="'Tháng ' + ${m}"></option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="year">Năm</label>
+                                <div class="ws-input">
+                                    <i class="fas fa-calendar-check"></i>
+                                    <input type="number" class="form-control fw-semibold" th:field="*{year}" min="2000" max="2100" required />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ws-form-section"><i class="fas fa-gauge-high"></i> Chỉ số tiêu thụ</div>
+                        <div class="row g-4 align-items-stretch">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label" for="oldIndex">Chỉ số cũ (m³)</label>
+                                    <div class="ws-input ws-input--suffix">
+                                        <i class="fas fa-clock-rotate-left"></i>
+                                        <input type="number" step="1" min="0" class="form-control fw-bold" name="oldIndex" id="oldIndex" required placeholder="Ví dụ: 1000"
+                                               th:value="${bill.oldIndex % 1 == 0 ? #numbers.formatInteger(bill.oldIndex, 1, 'NONE') : bill.oldIndex}" />
+                                        <span class="ws-input-suffix">m³</span>
+                                    </div>
+                                    <div class="ws-hint" th:if="${lastBill != null}">
+                                        <i class="fas fa-wand-magic-sparkles text-primary"></i>
+                                        <span>Tự động lấy từ chỉ số mới của kỳ <b class="text-ink" th:text="'T' + ${lastBill.month} + '/' + ${lastBill.year}"></b>.</span>
+                                    </div>
+                                </div>
+
+                                <div class="mb-0">
+                                    <label class="form-label text-primary" for="newIndex">Chỉ số mới (m³)</label>
+                                    <div class="ws-input ws-input--suffix">
+                                        <i class="fas fa-gauge-high"></i>
+                                        <input type="number" step="1" min="0" class="form-control form-control-lg fw-bold text-primary" name="newIndex" id="newIndex" required
+                                               placeholder="Số trên đồng hồ..." autofocus
+                                               th:value="${bill.newIndex > 0 ? (bill.newIndex % 1 == 0 ? #numbers.formatInteger(bill.newIndex, 1, 'NONE') : bill.newIndex) : ''}" />
+                                        <span class="ws-input-suffix">m³</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="ws-meter-face h-100 d-flex flex-column justify-content-center">
+                                    <small><i class="fas fa-droplet me-1"></i> Mặt đồng hồ nước</small>
+                                    <div><span class="ws-odometer" id="odometer" aria-live="polite" aria-label="Chỉ số mới"></span></div>
+                                    <span class="ws-meter-unit">m³ &nbsp;·&nbsp; số đỏ: phần mười m³</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-box mt-4" id="resultBox">
+                            <p class="mb-1 text-muted small fw-semibold text-uppercase" style="letter-spacing: .08em;">Khối lượng tiêu thụ</p>
+                            <h3 class="mb-0 fw-bold text-success" id="consumptionValue">-- m³</h3>
+                            <small class="text-danger fw-bold d-none mt-2" id="errorMessage">
+                                <i class="fas fa-triangle-exclamation me-1"></i> Chỉ số mới không được nhỏ hơn chỉ số cũ!
+                            </small>
+                            <small class="fw-semibold d-none mt-2" id="spikeMessage" style="color: var(--ws-warning);">
+                                <i class="fas fa-circle-exclamation me-1"></i> Tiêu thụ cao bất thường so với kỳ trước — vui lòng kiểm tra lại chỉ số.
+                            </small>
+                        </div>
+
+                        <div class="ws-form-actions">
+                            <button type="reset" class="btn btn-light"><i class="fas fa-rotate-left me-2"></i>Nhập lại</button>
+                            <button type="submit" class="btn btn-success btn-lg px-4" id="btnSubmit" data-loading-text="Đang lưu hóa đơn...">
+                                <i class="fas fa-floppy-disk me-2"></i>Lưu hóa đơn &amp; Tính tiền
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('billForm');
+            var oldInput = document.getElementById('oldIndex');
+            var newInput = document.getElementById('newIndex');
+            var resultBox = document.getElementById('resultBox');
+            var consumptionValue = document.getElementById('consumptionValue');
+            var errorMessage = document.getElementById('errorMessage');
+            var spikeMessage = document.getElementById('spikeMessage');
+            var btnSubmit = document.getElementById('btnSubmit');
+            var odometer = document.getElementById('odometer');
+            var quota = parseFloat(form.getAttribute('data-quota')) || 0;
+            var lastUsage = parseFloat(form.getAttribute('data-last-usage')) || 0;
+            var money = function (v) { return new Intl.NumberFormat('vi-VN').format(Math.round(v)) + ' đ'; };
+            var m3 = function (v) { return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(v) + ' m³'; };
+            var setText = function (id, t) { document.getElementById(id).textContent = t; };
+
+            // Mặt đồng hồ: 5 số đen (m³) + 1 số đỏ (phần mười)
+            function renderOdometer(value) {
+                var v = isNaN(value) ? 0 : Math.max(0, value);
+                var whole = String(Math.floor(v)).padStart(5, '0');
+                var tenth = String(Math.floor((v * 10) % 10));
+                var digits = (whole + tenth).split('');
+                var prev = odometer.children;
+                var html = '';
+                digits.forEach(function (d, i) {
+                    var changed = !prev[i] || prev[i].textContent !== d;
+                    var cls = (i === digits.length - 1 ? 'is-red' : '') + (changed && prev.length ? ' is-tick' : '');
+                    html += '<span class="' + cls.trim() + '">' + d + '</span>';
+                });
+                odometer.innerHTML = html;
+                odometer.setAttribute('aria-label', 'Chỉ số đồng hồ ' + m3(v));
+            }
+
+            // Tạm tính — mô phỏng công thức của BillService để xem trước (chỉ hiển thị)
+            function estimate(c) {
+                var inQuota = quota > 0 ? Math.min(c, quota) : 0;
+                var excess = quota > 0 ? Math.max(0, c - quota) : c;
+                var water = inQuota * 7000 + excess * 15000;
+                var tax = water * 0.05, drain = water * 0.25, drainTax = drain * 0.08;
+                setText('qtyQuota', m3(inQuota));
+                setText('qtyExcess', m3(excess));
+                setText('estWater', money(water));
+                setText('estTax', money(tax));
+                setText('estDrain', money(drain));
+                setText('estDrainTax', money(drainTax));
+                setText('estTotal', money(water + tax + drain + drainTax));
+                var total = inQuota + excess;
+                document.getElementById('tierQuota').style.width = (total > 0 ? inQuota / total * 100 : 0) + '%';
+                document.getElementById('tierExcess').style.width = (total > 0 ? excess / total * 100 : 0) + '%';
+            }
+
+            function calculateConsumption() {
+                var oldVal = parseFloat(oldInput.value) || 0;
+                var newVal = parseFloat(newInput.value);
+                renderOdometer(isNaN(newVal) ? oldVal : newVal); // Chưa nhập → mặt đồng hồ hiển thị chỉ số hiện tại
+                spikeMessage.classList.add('d-none');
+
+                if (isNaN(newVal)) {
+                    consumptionValue.textContent = '-- m³';
+                    consumptionValue.className = 'mb-0 fw-bold text-success';
+                    resultBox.className = 'result-box mt-4';
+                    errorMessage.classList.add('d-none');
+                    btnSubmit.disabled = true;
+                    estimate(0);
+                    return;
+                }
+
+                var difference = newVal - oldVal;
+                if (difference < 0) {
+                    consumptionValue.textContent = 'LỖI DỮ LIỆU';
+                    consumptionValue.className = 'mb-0 fw-bold text-danger fs-5';
+                    resultBox.className = 'result-box mt-4 error animate__animated animate__headShake';
+                    errorMessage.classList.remove('d-none');
+                    btnSubmit.disabled = true;
+                    estimate(0);
+                } else {
+                    consumptionValue.textContent = m3(difference);
+                    consumptionValue.className = 'mb-0 fw-bold text-success';
+                    resultBox.className = 'result-box mt-4 is-ok';
+                    errorMessage.classList.add('d-none');
+                    btnSubmit.disabled = false;
+                    if (lastUsage > 0 && difference > lastUsage * 2 && difference - lastUsage >= 10) {
+                        spikeMessage.classList.remove('d-none');
+                    }
+                    estimate(difference);
+                }
+            }
+
+            oldInput.addEventListener('input', calculateConsumption);
+            newInput.addEventListener('input', calculateConsumption);
+            form.addEventListener('reset', function () { setTimeout(calculateConsumption, 0); });
+            calculateConsumption();
+        });
+    </script>
+
+</th:block>
+</section>
+</body>
+</html>

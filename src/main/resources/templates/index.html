@@ -1,56 +1,408 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" 
-      layout:decorate="~{layout}"> <head>
-    <title>Trang chủ</title>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a2036">
+    <title>Cổng thông tin điện tử - WaterSys</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/watersys.css}">
+
+    <style>
+        /* Bù khoảng cách thanh menu dính khi cuộn tới các mục */
+        html { scroll-padding-top: 84px; }
+    </style>
 </head>
-<body>
-    <section layout:fragment="content">
-        
-        <div sec:authorize="!isAuthenticated()" class="text-center mt-5">
-            <div class="container hero-banner">
-                <h1 class="display-4 fw-bold">Quản Lý Nước Thông Minh</h1>
-                <p class="lead">Theo dõi chỉ số, tra cứu hóa đơn nhanh chóng và tiện lợi.</p>
-                <a href="/login" class="btn btn-light btn-lg text-primary fw-bold mt-3 shadow">Truy cập ngay</a>
+<body class="ws-landing">
+
+    <!-- ================= THANH MENU ================= -->
+    <header class="ws-site-header">
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+                <a class="ws-brand me-4" th:href="@{/}">
+                    <img class="ws-brand-mark" th:src="@{/images/logo-mark.svg}" alt="Logo WaterSys">
+                    <span class="ws-brand-text">
+                        <span class="ws-brand-name">Water<span>Sys</span></span>
+                        <span class="ws-brand-sub">Công ty Cổ phần Cấp nước</span>
+                    </span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu" aria-controls="mainMenu" aria-expanded="false" aria-label="Mở menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainMenu">
+                    <ul class="navbar-nav ws-site-nav mx-auto my-3 my-lg-0 gap-1">
+                        <li class="nav-item"><a class="nav-link active" href="#">Trang chủ</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#gioi-thieu">Giới thiệu</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#tin-tuc">Tin tức &amp; Sự kiện</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#dich-vu">Dịch vụ khách hàng</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#lien-he">Liên hệ</a></li>
+                    </ul>
+
+                    <div class="d-flex gap-2 pb-3 pb-lg-0">
+                        <a th:href="@{/login}" class="btn btn-light">Đăng nhập</a>
+                        <a th:href="@{/register}" class="btn btn-primary">Đăng ký</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ================= HERO + TRA CỨU HÓA ĐƠN ================= -->
+    <section class="ws-hero">
+        <div class="container">
+            <div class="row align-items-center g-4 g-lg-5">
+                <div class="col-lg-6">
+                    <span class="ws-hero-pill">
+                        <img th:src="@{/images/logo-mark.svg}" alt="">
+                        Công ty Cổ phần Cấp nước WaterSys
+                    </span>
+                    <h1>Nước sạch cho mọi nhà, <span class="hl">hóa đơn minh bạch</span> từng khối.</h1>
+                    <p class="ws-hero-lead">Hệ thống quản lý hóa đơn &amp; chăm sóc khách hàng điện tử — theo dõi chỉ số, thanh toán trực tuyến và phản hồi sự cố chỉ với vài thao tác.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/register}" class="btn btn-white btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>Mở tài khoản
+                        </a>
+                        <a th:href="@{/login}" class="btn btn-ghost-light btn-lg">
+                            Đăng nhập <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                    <div class="ws-hero-features">
+                        <span><i class="fas fa-circle-check"></i> Tra cứu 24/7</span>
+                        <span><i class="fas fa-circle-check"></i> Thanh toán VietQR</span>
+                        <span><i class="fas fa-circle-check"></i> Hóa đơn điện tử</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-5 offset-lg-1">
+                    <div class="ws-lookup" id="tra-cuu">
+                        <div class="ws-lookup-head">
+                            <span class="ws-title-icon" style="width: 44px; height: 44px; border-radius: 13px; font-size: 1.05rem;"><i class="fas fa-magnifying-glass-dollar"></i></span>
+                            <div>
+                                <h2>Tra cứu hóa đơn nhanh</h2>
+                                <p>Nhập mã hóa đơn in trên phiếu báo tiền nước.</p>
+                            </div>
+                        </div>
+
+                        <!-- FORM TÌM KIẾM -->
+                        <form th:action="@{/search}" method="get">
+                            <div class="ws-lookup-field">
+                                <i class="fas fa-hashtag"></i>
+                                <input type="text" name="keyword" th:value="${keyword}" placeholder="Mã hóa đơn (VD: 105)..." required aria-label="Mã hóa đơn">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search me-2"></i>Tra cứu
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- KẾT QUẢ TÌM KIẾM HÓA ĐƠN (NẾU CÓ) -->
+                        <div th:if="${searchResult != null or searchError != null}">
+                            <div th:if="${searchError}" class="alert alert-danger mt-3 mb-0 animate__animated animate__shakeX">
+                                <i class="fas fa-triangle-exclamation"></i>
+                                <div class="flex-grow-1" th:text="${searchError}"></div>
+                                <button type="button" class="btn-close" onclick="window.location.href='/'"></button>
+                            </div>
+
+                            <div th:if="${searchResult}" class="ws-lookup-result animate__animated animate__fadeIn">
+                                <div class="ws-lookup-result-head">
+                                    <b><i class="fas fa-file-invoice-dollar text-primary me-2"></i>Kết quả tra cứu hóa đơn</b>
+                                    <button type="button" class="btn-close" onclick="window.location.href='/'"></button>
+                                </div>
+                                <dl class="ws-dl">
+                                    <div class="ws-dl-row">
+                                        <dt>Mã hóa đơn</dt>
+                                        <dd class="text-danger" th:text="'#' + ${searchResult.id}"></dd>
+                                    </div>
+                                    <div class="ws-dl-row">
+                                        <dt>Khách hàng</dt>
+                                        <dd th:text="${searchResult.fullName}"></dd>
+                                    </div>
+                                    <div class="ws-dl-row">
+                                        <dt>Kỳ thu phí</dt>
+                                        <dd th:text="'Tháng ' + ${searchResult.month} + '/' + ${searchResult.year}"></dd>
+                                    </div>
+                                    <div class="ws-dl-row">
+                                        <dt>Trạng thái</dt>
+                                        <dd>
+                                            <span th:if="${searchResult.paymentStatus == 'PAID' or searchResult.status == 1}" class="ws-status ws-status--success">Đã thanh toán</span>
+                                            <span th:if="${searchResult.paymentStatus == 'UNPAID' or searchResult.status == 0}" class="ws-status ws-status--danger">Chưa thanh toán</span>
+                                        </dd>
+                                    </div>
+                                </dl>
+                                <div class="ws-lookup-total">
+                                    <span>Tổng tiền</span>
+                                    <b th:text="${#numbers.formatDecimal(searchResult.totalMoney, 0, 'COMMA', 0, 'POINT')} + ' đ'"></b>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ws-lookup-note">
+                            <i class="fas fa-circle-info mt-1"></i>
+                            <span><a th:href="@{/login}" class="fw-semibold">Đăng nhập</a> để xem toàn bộ lịch sử và thanh toán trực tuyến.</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div sec:authorize="isAuthenticated()" class="container">
-            <div class="card card-custom">
-                <div class="card-header bg-white border-0 pt-4 px-4">
-                    <h4 class="text-primary"><i class="fas fa-file-invoice-dollar me-2"></i>Hóa Đơn Của Tôi</h4>
+        <svg class="ws-hero-wave" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true">
+            <path fill="rgba(255,255,255,.06)" d="M0,48L80,53.3C160,59,320,69,480,64C640,59,800,37,960,32C1120,27,1280,37,1360,42.7L1440,48L1440,110L0,110Z"/>
+            <path fill="#ffffff" d="M0,80L80,74.7C160,69,320,59,480,64C640,69,800,91,960,93.3C1120,96,1280,80,1360,72L1440,64L1440,110L0,110Z"/>
+        </svg>
+    </section>
+
+    <!-- ================= KHU VỰC 1: GIỚI THIỆU DOANH NGHIỆP ================= -->
+    <section id="gioi-thieu" class="ws-section">
+        <div class="container">
+            <div class="row align-items-center g-4 g-lg-5">
+                <div class="col-lg-6 order-lg-2">
+                    <span class="ws-section-eyebrow">Về WaterSys</span>
+                    <h2 class="ws-section-title">Tiên phong số hóa ngành cấp nước đô thị</h2>
+                    <p class="ws-section-lead">
+                        Tự hào là đơn vị tiên phong trong việc ứng dụng công nghệ thông tin vào quản lý và điều hành hệ thống cấp thoát nước đô thị. <b class="text-ink">WaterSys</b> cam kết mang đến nguồn nước sạch an toàn, liên tục và dịch vụ chăm sóc khách hàng chuyên nghiệp nhất.
+                    </p>
+                    <ul class="ws-checklist">
+                        <li><i class="fas fa-check"></i><span>Chủ động kiểm soát chi tiêu và lượng nước tiêu thụ hằng tháng.</span></li>
+                        <li><i class="fas fa-check"></i><span>Thanh toán trực tuyến mọi lúc, mọi nơi qua cổng thông tin điện tử.</span></li>
+                        <li><i class="fas fa-check"></i><span>Phản hồi sự cố chỉ với vài thao tác đơn giản.</span></li>
+                    </ul>
+                    <a th:href="@{/register}" class="btn btn-primary btn-lg">Tham gia cùng chúng tôi <i class="fas fa-arrow-right ms-2"></i></a>
                 </div>
-                <div class="card-body p-4">
-                    <div th:if="${#lists.isEmpty(myBills)}" class="alert alert-info">
-                        <i class="fas fa-info-circle me-2"></i>Bạn chưa có hóa đơn nào trong hệ thống.
+                <div class="col-lg-6 order-lg-1">
+                    <div class="ws-about-media">
+                        <!-- Ảnh minh họa nhà máy nước -->
+                        <img src="/images/AnhMinhHoa.png" alt="Nhà máy cấp nước" loading="lazy">
+                        <div class="ws-about-badge">
+                            <span class="ws-stat-icon ws-stat-icon--green" style="width: 42px; height: 42px; border-radius: 12px;"><i class="fas fa-droplet"></i></span>
+                            <div><b>Nước sạch an toàn</b>Cung cấp liên tục cho mọi hộ dân</div>
+                        </div>
                     </div>
-                    
-                    <table th:if="${not #lists.isEmpty(myBills)}" class="table table-hover align-middle">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Kỳ thu</th>
-                                <th>Số cũ (m3)</th>
-                                <th>Số mới (m3)</th>
-                                <th>Tiêu thụ</th>
-                                <th>Thành tiền</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:each="bill : ${myBills}">
-                                <td>
-                                    <span class="badge bg-primary" th:text="'Tháng ' + ${bill.month} + '/' + ${bill.year}"></span>
-                                </td>
-                                <td th:text="${bill.oldIndex}"></td>
-                                <td th:text="${bill.newIndex}"></td>
-                                <td class="fw-bold text-secondary" th:text="${bill.newIndex - bill.oldIndex} + ' m³'"></td>
-                                <td class="fw-bold text-danger fs-5" th:text="${#numbers.formatDecimal(bill.totalMoney, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
-                            </tr>
-                        </tbody>
-                    </table>
                 </div>
             </div>
         </div>
     </section>
+
+    <!-- ================= KHU VỰC 2: TIN TỨC SỰ KIỆN ================= -->
+    <section id="tin-tuc" class="ws-section ws-section--muted">
+        <div class="container">
+            <div class="ws-section-head">
+                <span class="ws-section-eyebrow">Tin tức &amp; Sự kiện</span>
+                <h2 class="ws-section-title">Cập nhật mới nhất từ WaterSys</h2>
+                <p class="ws-section-lead">Thông báo lịch cấp nước, quy định mới và hướng dẫn sử dụng dịch vụ.</p>
+            </div>
+            <div class="row g-4">
+                <!-- Cột trái: Slider trình chiếu -->
+                <div class="col-lg-8">
+                    <div id="mainCarousel" class="carousel slide ws-carousel" data-bs-ride="carousel">
+                        <div class="carousel-indicators">
+                            <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                            <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                        </div>
+                        <div class="carousel-inner">
+                            <div class="carousel-item active">
+                                <img src="/images/ChamSocKH.png" class="d-block w-100" alt="Banner 1">
+                                <div class="carousel-caption d-none d-md-block">
+                                    <h5>Ứng dụng chăm sóc khách hàng WaterSys</h5>
+                                    <p>Thanh toán hóa đơn nhanh chóng, tra cứu chỉ số nước trực tuyến 24/7.</p>
+                                </div>
+                            </div>
+                            <div class="carousel-item">
+                                <img src="/images/ApDungCNS.png" class="d-block w-100" alt="Banner 2">
+                                <div class="carousel-caption d-none d-md-block">
+                                    <h5>Nâng cao chất lượng nước sạch</h5>
+                                    <p>Áp dụng công nghệ số vào quản lý và vận hành hệ thống cấp nước an toàn.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon"></span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Tin tức -->
+                <div class="col-lg-4">
+                    <div class="ws-card ws-card--flush ws-news">
+                        <div class="ws-card-header">
+                            <h3 class="ws-card-title"><span class="ws-title-icon"><i class="fas fa-newspaper"></i></span> Bản tin nội bộ</h3>
+                        </div>
+                        <a href="#" class="ws-news-item">
+                            <span class="ws-news-date"><b>31</b><small>Th3/2026</small></span>
+                            <span class="ws-news-title">Quy định mới về việc tích hợp thông tin hóa đơn điện tử.</span>
+                        </a>
+                        <a href="#" class="ws-news-item">
+                            <span class="ws-news-date"><b>25</b><small>Th3/2026</small></span>
+                            <span class="ws-news-title">Lịch tạm ngưng cung cấp nước khu vực Phường 15 để bảo trì trạm bơm.</span>
+                        </a>
+                        <a href="#" class="ws-news-item border-bottom-0">
+                            <span class="ws-news-date"><b>15</b><small>Th3/2026</small></span>
+                            <span class="ws-news-title">Hướng dẫn cách đọc chỉ số trên đồng hồ nước thông minh thế hệ mới.</span>
+                        </a>
+                        <div class="ws-card-footer mt-auto text-center">
+                            <a href="#" class="ws-card-link">Xem tất cả tin tức <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= KHU VỰC 3: DỊCH VỤ KHÁCH HÀNG ================= -->
+    <section id="dich-vu" class="ws-section">
+        <div class="container">
+            <div class="ws-section-head">
+                <span class="ws-section-eyebrow">Dịch vụ khách hàng</span>
+                <h2 class="ws-section-title">Mọi tiện ích về nước, trong một cổng thông tin</h2>
+                <p class="ws-section-lead">Không cần chờ hóa đơn giấy — mọi thông tin đều minh bạch và có thể tra cứu bất cứ lúc nào.</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-12 col-md-4">
+                    <div class="ws-feature">
+                        <span class="ws-feature-icon"><i class="fas fa-magnifying-glass-dollar"></i></span>
+                        <h3>Tra Cứu Nhanh Chóng</h3>
+                        <p>Kiểm tra lượng nước tiêu thụ và số tiền cần thanh toán của từng tháng chỉ với vài cú click chuột, không cần chờ đợi hóa đơn giấy.</p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="ws-feature">
+                        <span class="ws-feature-icon"><i class="fas fa-shield-halved"></i></span>
+                        <h3>Thanh Toán An Toàn</h3>
+                        <p>Hỗ trợ ghi nhận thanh toán với độ bảo mật cao, lưu trữ lịch sử giao dịch rõ ràng, không lo thất lạc hóa đơn hay sai lệch số liệu.</p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="ws-feature">
+                        <span class="ws-feature-icon"><i class="fas fa-chart-line"></i></span>
+                        <h3>Minh Bạch Dữ Liệu</h3>
+                        <p>Biểu giá nước bậc thang, thuế VAT và các loại phí bảo vệ môi trường được tính toán tự động và tách bạch rõ ràng trên hệ thống.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= KHU VỰC 4: LIÊN HỆ ================= -->
+    <section id="lien-he" class="ws-section ws-section--muted">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-11 col-xl-10">
+                    <div class="ws-contact">
+                        <div class="row g-0">
+                            <!-- Thông tin liên hệ -->
+                            <div class="col-md-5">
+                                <div class="ws-contact-info">
+                                    <h3>Thông tin liên hệ</h3>
+                                    <p class="mb-0">Chúng tôi luôn sẵn sàng hỗ trợ bạn mọi lúc.</p>
+                                    <div class="ws-contact-row">
+                                        <i class="fas fa-location-dot"></i>
+                                        <div><b>Trụ sở chính</b><span>Quận 8, TP. Hồ Chí Minh, Việt Nam</span></div>
+                                    </div>
+                                    <div class="ws-contact-row">
+                                        <i class="fas fa-phone-alt"></i>
+                                        <div><b>Tổng đài hỗ trợ 24/7</b><span>076 789 5744</span></div>
+                                    </div>
+                                    <div class="ws-contact-row">
+                                        <i class="fas fa-envelope"></i>
+                                        <div><b>Email chăm sóc</b><span>cskh@watersys.vn</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Form liên hệ nhanh -->
+                            <div class="col-md-7">
+                                <div class="ws-contact-form">
+                                    <h3 class="h4 fw-800 mb-1">Gửi tin nhắn cho chúng tôi</h3>
+                                    <p class="text-muted mb-4">Để lại lời nhắn, bộ phận CSKH sẽ liên hệ lại sớm nhất.</p>
+                                    <form>
+                                        <div class="row g-3">
+                                            <div class="col-sm-6">
+                                                <input type="text" class="form-control" placeholder="Họ và tên của bạn" required>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <input type="email" class="form-control" placeholder="Email liên hệ" required>
+                                            </div>
+                                            <div class="col-12">
+                                                <input type="text" class="form-control" placeholder="Tiêu đề cần hỗ trợ">
+                                            </div>
+                                            <div class="col-12">
+                                                <textarea class="form-control" rows="4" placeholder="Nội dung chi tiết..." required></textarea>
+                                            </div>
+                                            <div class="col-12 mt-4">
+                                                <button type="submit" class="btn btn-primary btn-lg">
+                                                    Gửi thông điệp <i class="fas fa-paper-plane ms-2"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= CHÂN TRANG (FOOTER) ================= -->
+    <footer class="ws-site-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <a class="ws-brand ws-brand--light mb-3" th:href="@{/}">
+                        <img class="ws-brand-mark" th:src="@{/images/logo-mark.svg}" alt="Logo WaterSys">
+                        <span class="ws-brand-text">
+                            <span class="ws-brand-name">Water<span>Sys</span></span>
+                            <span class="ws-brand-sub">Công ty Cổ phần Cấp nước</span>
+                        </span>
+                    </a>
+                    <p class="mb-0" style="max-width: 34ch;">Hệ thống quản lý hóa đơn &amp; chăm sóc khách hàng điện tử, được phát triển chuyên biệt cho ngành Nước.</p>
+                </div>
+                <div class="col-6 col-lg-2 offset-lg-1">
+                    <h6>Khám phá</h6>
+                    <ul>
+                        <li><a href="#gioi-thieu">Giới thiệu</a></li>
+                        <li><a href="#tin-tuc">Tin tức &amp; Sự kiện</a></li>
+                        <li><a href="#dich-vu">Dịch vụ</a></li>
+                        <li><a href="#lien-he">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6>Tài khoản</h6>
+                    <ul>
+                        <li><a th:href="@{/login}">Đăng nhập</a></li>
+                        <li><a th:href="@{/register}">Mở tài khoản</a></li>
+                        <li><a th:href="@{/forgot-password}">Quên mật khẩu</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3">
+                    <h6>Liên hệ</h6>
+                    <ul>
+                        <li><i class="fas fa-location-dot me-2 text-brand"></i>Quận 8, TP. Hồ Chí Minh</li>
+                        <li><i class="fas fa-phone-alt me-2 text-brand"></i>076 789 5744</li>
+                        <li><i class="fas fa-envelope me-2 text-brand"></i>cskh@watersys.vn</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="ws-site-footer-bottom">
+                <span>&copy; <span th:text="${#temporals.year(#temporals.createNow())}">2026</span> <b class="text-white">WaterSys Management</b>. Hệ thống được phát triển chuyên biệt cho ngành Nước.</span>
+                <span>Nước sạch · An toàn · Minh bạch</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

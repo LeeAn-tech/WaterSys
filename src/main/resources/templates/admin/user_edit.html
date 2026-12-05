@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/admin_layout}">
+<head>
+    <title>Cập nhật khách hàng - Quản trị WaterSys</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <a th:href="@{/admin/users}" class="ws-back"><i class="fas fa-arrow-left"></i> Quay lại danh sách</a>
+
+    <div class="ws-page-header" data-reveal>
+        <div>
+            <div class="ws-eyebrow"><i class="fas fa-user-pen"></i> Hộ dùng nước</div>
+            <h1 class="ws-page-title">Chỉnh sửa thông tin</h1>
+            <p class="ws-page-subtitle">Cập nhật phân quyền, định mức nước và thông tin cá nhân của khách hàng.</p>
+        </div>
+        <div class="ws-page-actions" th:if="${user.role == 'USER'}">
+            <a th:href="@{/admin/create-bill/{id}(id=${user.id})}" class="btn btn-light"><i class="fas fa-pen-nib me-2"></i>Ghi chỉ số cho hộ này</a>
+        </div>
+    </div>
+
+    <form th:action="@{/admin/users/update}" th:object="${user}" method="post">
+        <input type="hidden" th:field="*{id}" />
+
+        <div class="row g-4">
+            <!-- THẺ TÓM TẮT -->
+            <div class="col-lg-4" data-reveal>
+                <div class="ws-card ws-card--flush">
+                    <div class="ws-cover" style="height: 110px;">
+                        <div th:replace="~{fragments/ui :: bubbles}"></div>
+                        <div th:replace="~{fragments/ui :: waves('ws-waves--surface ws-waves--sm')}"></div>
+                    </div>
+                    <div class="px-4 pb-4 text-center" style="margin-top: -48px; position: relative; z-index: 2;">
+                        <span class="ws-avatar ws-avatar--lg ws-avatar-ring" style="--ws-av-size: 88px; font-size: 1.9rem;" th:attr="data-name=${user.fullName}"><i class="fas fa-user-gear"></i></span>
+                        <h2 class="h5 fw-800 mt-3 mb-1" th:text="${user.fullName}">Tên khách hàng</h2>
+                        <div class="ws-handle justify-content-center mb-3"><i class="fas fa-at"></i><span th:text="${user.username}">username</span></div>
+                        <span th:if="${user.role == 'ADMIN'}" class="ws-status ws-status--danger"><i class="fas fa-crown"></i> Quản trị viên</span>
+                        <span th:unless="${user.role == 'ADMIN'}" class="ws-status ws-status--success"><i class="fas fa-house-chimney-user"></i> Hộ dùng nước</span>
+                    </div>
+                    <div class="px-4 pb-4">
+                        <dl class="ws-dl pt-3 border-top">
+                            <div class="ws-dl-row pt-3"><dt>Mã khách hàng</dt><dd class="text-primary" th:text="'#' + ${user.id}">#1</dd></div>
+                            <div class="ws-dl-row"><dt>Định mức hiện tại</dt><dd th:text="${user.quota > 0 ? user.quota + ' m³/tháng' : 'Không đăng ký'}">0</dd></div>
+                            <div class="ws-dl-row"><dt>Địa chỉ</dt><dd th:text="${user.address ?: 'Chưa cập nhật'}">Địa chỉ</dd></div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BIỂU MẪU -->
+            <div class="col-lg-8" data-reveal style="--d: 1">
+                <div class="ws-card">
+                    <div class="ws-card-body ws-card-body--lg">
+                        <div class="row g-5">
+                            <div class="col-md-6">
+                                <div class="ws-form-section"><i class="fas fa-shield-halved"></i> Tài khoản &amp; Phân quyền</div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="username">Tên đăng nhập</label>
+                                    <div class="ws-input">
+                                        <i class="fas fa-user-lock"></i>
+                                        <input type="text" class="form-control input-readonly fw-semibold" th:field="*{username}" readonly />
+                                    </div>
+                                    <div class="ws-hint"><i class="fas fa-circle-info"></i> Tên đăng nhập không thể thay đổi.</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="role">Vai trò (Role)</label>
+                                    <div class="ws-input">
+                                        <i class="fas fa-user-tag"></i>
+                                        <select class="form-select fw-semibold" th:field="*{role}">
+                                            <option value="USER">Khách hàng (USER)</option>
+                                            <option value="ADMIN">Quản trị viên (ADMIN)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="quota">Định mức nước (m³/tháng)</label>
+                                    <div class="ws-input ws-input--suffix">
+                                        <i class="fas fa-file-contract"></i>
+                                        <input type="number" min="0" class="form-control fw-semibold" th:field="*{quota}" placeholder="0 = Không có định mức" />
+                                        <span class="ws-input-suffix">m³</span>
+                                    </div>
+                                    <div class="ws-hint"><i class="fas fa-circle-info text-primary"></i> Gợi ý 4 m³/người/tháng. Nhập 0 nếu không đăng ký.</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="ws-form-section"><i class="fas fa-id-card"></i> Thông tin cá nhân</div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="fullName">Họ và tên đầy đủ <span class="text-danger">*</span></label>
+                                    <div class="ws-input">
+                                        <i class="fas fa-signature"></i>
+                                        <input type="text" class="form-control fw-semibold" th:field="*{fullName}" required maxlength="100" placeholder="Nhập tên khách hàng..." />
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label" for="address">Địa chỉ lắp đặt</label>
+                                    <div class="ws-input">
+                                        <i class="fas fa-location-dot"></i>
+                                        <input type="text" class="form-control" th:field="*{address}" maxlength="255" placeholder="Số nhà, đường, phường/xã..." />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ws-form-actions">
+                            <button type="reset" class="btn btn-light"><i class="fas fa-rotate-left me-2"></i>Khôi phục gốc</button>
+                            <button type="submit" class="btn btn-primary btn-lg px-4" data-loading-text="Đang lưu...">
+                                <i class="fas fa-floppy-disk me-2"></i>Lưu cập nhật
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+</section>
+</body>
+</html>

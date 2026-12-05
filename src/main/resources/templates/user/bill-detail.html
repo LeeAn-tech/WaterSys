@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Chi tiết hóa đơn - WaterSys</title>
+</head>
+<body>
+<section layout:fragment="content">
+<th:block th:with="st=${#strings.toString(bill.paymentStatus)},
+                   paid=${st == '1' or st == 'PAID' or st == 'true'},
+                   usage=${bill.newIndex - bill.oldIndex}">
+
+    <a th:href="@{/user/bills}" class="ws-back"><i class="fas fa-arrow-left"></i> Quay lại danh sách hóa đơn</a>
+
+    <div class="row g-4 justify-content-center">
+        <!-- HÓA ĐƠN -->
+        <div class="col-xl-8" data-reveal>
+            <div class="ws-card ws-card--flush ws-invoice">
+
+                <div class="ws-invoice-head" style="padding-bottom: 3.25rem;">
+                    <div class="d-flex align-items-center gap-3">
+                        <img th:src="@{/images/logo-mark.svg}" alt="Logo WaterSys" width="52" height="52">
+                        <div>
+                            <h2>Hóa đơn tiền nước</h2>
+                            <p>Công ty Cổ phần Cấp nước WaterSys · Kỳ tháng <span th:text="${bill.month} + '/' + ${bill.year}"></span></p>
+                        </div>
+                    </div>
+                    <span th:if="${paid}" class="ws-status ws-status--success ws-status--lg"><i class="fas fa-circle-check"></i> Đã thanh toán</span>
+                    <span th:unless="${paid}" class="ws-status ws-status--danger ws-status--lg"><i class="fas fa-clock"></i> Chưa thanh toán</span>
+                    <div th:replace="~{fragments/ui :: waves('ws-waves--surface ws-waves--sm')}"></div>
+                </div>
+
+                <div class="ws-meta-grid">
+                    <div>
+                        <small>Mã hóa đơn</small>
+                        <b class="text-primary" th:text="'#' + ${bill.id}">#100</b>
+                    </div>
+                    <div>
+                        <small>Kỳ tiêu thụ</small>
+                        <b>Tháng <span th:text="${bill.month} + '/' + ${bill.year}"></span></b>
+                    </div>
+                    <div>
+                        <small>Ngày lập</small>
+                        <b th:text="${bill.createdAt != null ? #temporals.format(bill.createdAt, 'dd/MM/yyyy') : #temporals.format(#temporals.createNow(), 'dd/MM/yyyy')}"></b>
+                    </div>
+                </div>
+
+                <div class="ws-card-body ws-card-body--lg">
+
+                    <!-- Tiến trình hóa đơn -->
+                    <ol class="ws-stepper mb-4 no-print" aria-label="Tiến trình hóa đơn">
+                        <li class="is-done">Ghi chỉ số</li>
+                        <li class="is-done">Lập hóa đơn</li>
+                        <li th:class="${paid ? 'is-done' : 'is-active'}">Thanh toán</li>
+                        <li th:class="${paid ? 'is-done' : ''}">Hoàn tất</li>
+                    </ol>
+
+                    <div class="ws-section-label"><i class="fas fa-user-tag"></i> Thông tin khách hàng</div>
+                    <dl class="ws-dl mb-4 p-3 rounded-3" style="background: var(--ws-surface-2); border: 1px solid var(--ws-border);">
+                        <div class="ws-dl-row">
+                            <dt>Họ và tên</dt>
+                            <dd class="text-uppercase" th:text="${bill.fullName}">TÊN KHÁCH HÀNG</dd>
+                        </div>
+                        <div class="ws-dl-row">
+                            <dt>Mã tài khoản</dt>
+                            <dd th:text="${bill.username}">username</dd>
+                        </div>
+                    </dl>
+
+                    <div class="ws-section-label"><i class="fas fa-gauge-high"></i> Chỉ số đồng hồ nước</div>
+                    <div class="ws-reading-grid mb-4">
+                        <div class="ws-reading">
+                            <small>Chỉ số cũ</small>
+                            <b th:text="${#numbers.formatDecimal(bill.oldIndex, 0, 'POINT', 0, 'COMMA')}">0</b>
+                        </div>
+                        <div class="ws-reading">
+                            <small>Chỉ số mới</small>
+                            <b class="text-primary" th:text="${#numbers.formatDecimal(bill.newIndex, 0, 'POINT', 0, 'COMMA')}">0</b>
+                        </div>
+                        <div class="ws-reading ws-reading--accent">
+                            <small>Tiêu thụ</small>
+                            <b><span th:attr="data-count=${usage}" th:text="${#numbers.formatDecimal(usage, 0, 'POINT', 0, 'COMMA')}">0</span> m³</b>
+                        </div>
+                        <div class="ws-reading">
+                            <small>Đơn giá</small>
+                            <b style="font-size: .95rem;">Theo định mức</b>
+                        </div>
+                    </div>
+
+                    <div class="ws-section-label"><i class="fas fa-calculator"></i> Chi tiết tính tiền</div>
+                    <dl class="ws-estimate mb-4">
+                        <div th:if="${bill.subTotal != null}">
+                            <dt>Tiền nước (<span th:text="${#numbers.formatDecimal(usage, 0, 'POINT', 0, 'COMMA')}">0</span> m³)</dt>
+                            <dd th:text="${#numbers.formatDecimal(bill.subTotal, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</dd>
+                        </div>
+                        <div th:if="${bill.vatFee != null}">
+                            <dt>Thuế GTGT tiền nước (5%)</dt>
+                            <dd th:text="${#numbers.formatDecimal(bill.vatFee, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</dd>
+                        </div>
+                        <div th:if="${bill.envFee != null}">
+                            <dt>Phí dịch vụ thoát nước (25%, gồm 8% VAT)</dt>
+                            <dd th:text="${#numbers.formatDecimal(bill.envFee, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</dd>
+                        </div>
+                    </dl>
+
+                    <div class="ws-total mb-4">
+                        <div>
+                            <div class="ws-total-label">Tổng tiền thanh toán</div>
+                            <div class="ws-total-note">Đã bao gồm thuế GTGT và phí dịch vụ thoát nước</div>
+                        </div>
+                        <div class="ws-total-value">
+                            <span th:attr="data-count=${bill.totalMoney}" th:text="${#numbers.formatDecimal(bill.totalMoney, 0, 'POINT', 0, 'COMMA')}"></span> <small>đ</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-center gap-2 no-print">
+                        <a th:unless="${paid}" th:href="@{/user/pay-bill/{id}(id=${bill.id})}" class="btn btn-water btn-lg px-5">
+                            <i class="fas fa-qrcode me-2"></i>Thanh toán ngay
+                        </a>
+                        <button th:if="${paid}" type="button" onclick="window.print()" class="btn btn-success btn-lg px-5">
+                            <i class="fas fa-print me-2"></i>In biên lai điện tử
+                        </button>
+                        <a th:href="@{/user/support/create}" class="btn btn-light btn-lg">
+                            <i class="fas fa-headset me-2"></i>Thắc mắc về hóa đơn
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- THÔNG TIN PHỤ -->
+        <div class="col-xl-4 no-print" data-reveal style="--d: 1">
+            <div class="ws-panel-dark mb-3" th:unless="${paid}">
+                <h3 class="h5 fw-800 mb-2"><i class="fas fa-bell me-2" style="color: #ffc46b;"></i>Nhắc thanh toán</h3>
+                <p class="mb-3 small">Vui lòng thanh toán trước ngày 25 của tháng kế tiếp để tránh bị tạm ngưng cấp nước.</p>
+                <a th:href="@{/user/pay-bill/{id}(id=${bill.id})}" class="btn btn-white btn-sm"><i class="fas fa-qrcode me-2"></i>Mở mã VietQR</a>
+                <div th:replace="~{fragments/ui :: waves('')}"></div>
+            </div>
+            <div class="ws-panel-dark mb-3" th:if="${paid}">
+                <h3 class="h5 fw-800 mb-2"><i class="fas fa-circle-check me-2" style="color: #6ee7b7;"></i>Cảm ơn bạn!</h3>
+                <p class="mb-0 small">Hóa đơn đã được thanh toán thành công. Biên lai điện tử có giá trị đối soát khi cần.</p>
+                <div th:replace="~{fragments/ui :: waves('')}"></div>
+            </div>
+
+            <div class="ws-card">
+                <div class="ws-card-body">
+                    <div class="ws-section-label"><i class="fas fa-tags"></i> Biểu giá áp dụng</div>
+                    <table class="ws-price-table">
+                        <tr><td>Trong định mức</td><td>7.000 đ/m³</td></tr>
+                        <tr><td>Vượt / không định mức</td><td>15.000 đ/m³</td></tr>
+                        <tr><td>Thuế GTGT tiền nước</td><td>5%</td></tr>
+                        <tr><td>Phí dịch vụ thoát nước</td><td>25%</td></tr>
+                        <tr><td>Thuế GTGT phí thoát nước</td><td>8%</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</th:block>
+</section>
+</body>
+</html>

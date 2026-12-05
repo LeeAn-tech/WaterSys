@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/admin_layout}">
+<head>
+    <title>Hồ sơ quản trị - Quản trị WaterSys</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <div class="ws-page-header" data-reveal>
+        <div>
+            <div class="ws-eyebrow"><i class="fas fa-user-shield"></i> Tài khoản</div>
+            <h1 class="ws-page-title">Hồ sơ quản trị viên</h1>
+            <p class="ws-page-subtitle">Cập nhật thông tin cá nhân và mật khẩu đăng nhập của bạn.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- THẺ HỒ SƠ -->
+        <div class="col-xl-4 col-lg-5" data-reveal>
+            <div class="ws-card ws-card--flush">
+                <div class="ws-cover">
+                    <div th:replace="~{fragments/ui :: bubbles}"></div>
+                    <div th:replace="~{fragments/ui :: waves('ws-waves--surface')}"></div>
+                </div>
+                <div class="text-center px-4 pb-4" style="margin-top: -56px; position: relative; z-index: 2;">
+                    <span class="ws-avatar ws-avatar--lg ws-avatar--brand ws-avatar-ring" style="font-size: 2.3rem;">
+                        <i class="fas fa-user-shield"></i>
+                    </span>
+                    <h2 class="h4 fw-800 mt-3 mb-1" th:text="${user?.fullName ?: 'System Admin'}">Admin Name</h2>
+                    <p class="text-muted small mb-3" th:text="'@' + ${user?.username ?: 'admin'}">@admin</p>
+                    <span class="ws-status ws-status--danger ws-status--lg"><i class="fas fa-crown"></i> Quản trị viên hệ thống</span>
+                </div>
+                <div class="px-4 pb-4">
+                    <dl class="ws-dl pt-3 border-top">
+                        <div class="ws-dl-row pt-3">
+                            <dt>ID tài khoản</dt>
+                            <dd class="text-primary" th:text="'#' + ${user?.id ?: '0'}">#1</dd>
+                        </div>
+                        <div class="ws-dl-row">
+                            <dt>Quyền hạn</dt>
+                            <dd>Toàn quyền hệ thống</dd>
+                        </div>
+                        <div class="ws-dl-row">
+                            <dt>Địa chỉ</dt>
+                            <dd th:text="${user?.address ?: 'Chưa cập nhật địa chỉ'}">Địa chỉ</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="ws-card mt-4">
+                <div class="ws-card-body">
+                    <div class="ws-section-label"><i class="fas fa-lock text-success"></i> Khuyến nghị bảo mật</div>
+                    <div class="ws-tip">
+                        <span class="ws-stat-icon ws-stat-icon--green"><i class="fas fa-key"></i></span>
+                        <div><b>Mật khẩu mạnh</b><p>Từ 10 ký tự, kết hợp chữ hoa, chữ thường, số và ký tự đặc biệt.</p></div>
+                    </div>
+                    <div class="ws-tip">
+                        <span class="ws-stat-icon ws-stat-icon--amber"><i class="fas fa-arrow-right-from-bracket"></i></span>
+                        <div><b>Đăng xuất khi rời máy</b><p>Đặc biệt khi dùng máy tính chung tại quầy thu tiền.</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-8 col-lg-7">
+            <!-- CHỈNH SỬA THÔNG TIN -->
+            <div class="ws-card mb-4" data-reveal style="--d: 1">
+                <div class="ws-card-header">
+                    <h2 class="ws-card-title">
+                        <span class="ws-title-icon"><i class="fas fa-user-pen"></i></span>
+                        <span>Chỉnh sửa thông tin<small>Tên hiển thị và địa chỉ liên hệ</small></span>
+                    </h2>
+                </div>
+                <div class="ws-card-body">
+                    <form th:action="@{/admin/profile/update}" method="post">
+                        <input type="hidden" name="id" th:value="${user?.id}">
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="adminUsername">Tên đăng nhập</label>
+                                <div class="ws-input">
+                                    <i class="fas fa-lock"></i>
+                                    <input type="text" id="adminUsername" class="form-control" th:value="${user?.username}" readonly disabled>
+                                </div>
+                                <div class="ws-hint"><i class="fas fa-circle-info"></i> Tên đăng nhập không thể thay đổi.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="adminFullName">Họ và tên đầy đủ</label>
+                                <div class="ws-input">
+                                    <i class="fas fa-user"></i>
+                                    <input type="text" id="adminFullName" class="form-control" name="fullName" th:value="${user?.fullName}" required maxlength="100">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label" for="adminAddress">Địa chỉ liên hệ</label>
+                            <div class="ws-input">
+                                <i class="fas fa-location-dot"></i>
+                                <input type="text" id="adminAddress" class="form-control" name="address" th:value="${user?.address}" maxlength="255" placeholder="Nhập địa chỉ của bạn...">
+                            </div>
+                        </div>
+
+                        <div class="ws-form-actions">
+                            <button type="submit" class="btn btn-primary px-4" data-loading-text="Đang lưu...">
+                                <i class="fas fa-floppy-disk me-2"></i>Lưu thay đổi hồ sơ
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ĐỔI MẬT KHẨU -->
+            <div class="ws-card" data-reveal style="--d: 2">
+                <div class="ws-card-header">
+                    <h2 class="ws-card-title">
+                        <span class="ws-title-icon ws-title-icon--danger"><i class="fas fa-key"></i></span>
+                        <span>Bảo mật tài khoản<small>Đổi mật khẩu đăng nhập quản trị</small></span>
+                    </h2>
+                </div>
+                <div class="ws-card-body">
+                    <form th:action="@{/admin/profile/change-password}" method="post">
+                        <input type="hidden" name="id" th:value="${user?.id}">
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="newPassword">Mật khẩu mới</label>
+                                <div class="ws-input ws-input--action">
+                                    <i class="fas fa-shield-halved"></i>
+                                    <input type="password" id="newPassword" class="form-control" name="newPassword" placeholder="Nhập mật khẩu mới..." required autocomplete="new-password" data-strength="#adminPassMeter">
+                                    <button type="button" class="ws-input-action" data-toggle-password aria-label="Hiện mật khẩu"><i class="fas fa-eye"></i></button>
+                                </div>
+                                <div class="ws-pass-meter" id="adminPassMeter" data-score="0"><span></span><span></span><span></span><span></span></div>
+                                <div class="ws-pass-label"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="confirmPassword">Xác nhận lại mật khẩu</label>
+                                <div class="ws-input ws-input--action">
+                                    <i class="fas fa-check-double"></i>
+                                    <input type="password" id="confirmPassword" class="form-control" name="confirmPassword" placeholder="Nhập lại mật khẩu..." required autocomplete="new-password" data-match="#newPassword">
+                                    <button type="button" class="ws-input-action" data-toggle-password aria-label="Hiện mật khẩu"><i class="fas fa-eye"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ws-form-actions">
+                            <button type="submit" class="btn btn-danger px-4" data-loading-text="Đang cập nhật...">
+                                <i class="fas fa-arrows-rotate me-2"></i>Cập nhật mật khẩu mới
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

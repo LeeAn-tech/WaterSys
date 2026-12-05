@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+    <!-- Panel thương hiệu bên trái dùng chung cho các trang Đăng nhập / Đăng ký / Quên mật khẩu / Đăng xuất -->
+    <aside th:fragment="aside" class="ws-auth-aside">
+        <a class="ws-brand ws-brand--light ws-brand--lg" th:href="@{/}">
+            <img class="ws-brand-mark" th:src="@{/images/logo-mark.svg}" alt="Logo WaterSys">
+            <span class="ws-brand-text">
+                <span class="ws-brand-name">Water<span>Sys</span></span>
+                <span class="ws-brand-sub">Công ty Cổ phần Cấp nước</span>
+            </span>
+        </a>
+
+        <div>
+            <h2>Nước sạch mỗi ngày, <span>hóa đơn rõ ràng</span> từng khối.</h2>
+            <p class="lead">Cổng thông tin điện tử giúp bạn theo dõi chỉ số, thanh toán hóa đơn và gửi yêu cầu hỗ trợ mọi lúc, mọi nơi.</p>
+
+            <ul class="ws-auth-points">
+                <li>
+                    <i class="fas fa-magnifying-glass-chart"></i>
+                    <div><b>Tra cứu nhanh chóng</b>Xem lượng nước tiêu thụ và số tiền của từng kỳ.</div>
+                </li>
+                <li>
+                    <i class="fas fa-qrcode"></i>
+                    <div><b>Thanh toán bằng VietQR</b>Quét mã bằng ứng dụng ngân hàng hoặc ví điện tử.</div>
+                </li>
+                <li>
+                    <i class="fas fa-headset"></i>
+                    <div><b>Hỗ trợ tận tình</b>Gửi yêu cầu và nhận phản hồi ngay trên hệ thống.</div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="ws-auth-contact">
+            <span><i class="fas fa-phone-alt"></i>076 789 5744</span>
+            <span><i class="fas fa-envelope"></i>cskh@watersys.vn</span>
+        </div>
+
+        <svg class="ws-auth-waves" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+            <path fill="rgba(95,208,247,.10)" d="M0,192L80,181.3C160,171,320,149,480,160C640,171,800,213,960,218.7C1120,224,1280,192,1360,176L1440,160L1440,320L0,320Z"/>
+            <path fill="rgba(23,160,219,.14)" d="M0,256L80,245.3C160,235,320,213,480,213.3C640,213,800,235,960,245.3C1120,256,1280,256,1360,256L1440,256L1440,320L0,320Z"/>
+            <path fill="rgba(255,255,255,.04)" d="M0,288L120,282.7C240,277,480,267,720,272C960,277,1200,299,1320,309.3L1440,320L0,320Z"/>
+        </svg>
+    </aside>
+
+</body>
+</html>

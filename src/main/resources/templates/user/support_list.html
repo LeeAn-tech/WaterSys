@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Hỗ trợ khách hàng - WaterSys</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <div class="ws-page-header" data-reveal>
+        <div>
+            <div class="ws-eyebrow"><i class="fas fa-headset"></i> Dịch vụ khách hàng</div>
+            <h1 class="ws-page-title">Hỗ trợ &amp; Phản ánh</h1>
+            <p class="ws-page-subtitle">Theo dõi các yêu cầu bạn đã gửi và phản hồi từ bộ phận chăm sóc khách hàng WaterSys.</p>
+        </div>
+        <div class="ws-page-actions">
+            <a href="tel:0767895744" class="btn btn-light"><i class="fas fa-phone me-2"></i>Gọi tổng đài</a>
+            <a th:href="@{/user/support/create}" class="btn btn-water"><i class="fas fa-plus me-2"></i>Gửi yêu cầu mới</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div th:if="${#lists.isEmpty(tickets)}" class="ws-card" data-reveal>
+                <div class="ws-empty">
+                    <span class="ws-empty-icon"><i class="fas fa-comments"></i></span>
+                    <h5>Chưa có yêu cầu nào</h5>
+                    <p>Khi cần báo sự cố đường ống, thắc mắc hóa đơn hay đổi thông tin, hãy gửi yêu cầu cho chúng tôi.</p>
+                    <a th:href="@{/user/support/create}" class="btn btn-primary mt-3"><i class="fas fa-paper-plane me-2"></i>Gửi yêu cầu đầu tiên</a>
+                </div>
+            </div>
+
+            <th:block th:unless="${#lists.isEmpty(tickets)}">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3" data-reveal>
+                    <div class="ws-tabs" data-filter-target="#ticketList">
+                        <button type="button" class="ws-tab active" data-filter="all">Tất cả <span class="count">0</span></button>
+                        <button type="button" class="ws-tab" data-filter="PENDING" data-tone="warning"><i class="fas fa-hourglass-half"></i> Đang xử lý <span class="count">0</span></button>
+                        <button type="button" class="ws-tab" data-filter="RESOLVED" data-tone="success"><i class="fas fa-circle-check"></i> Đã giải quyết <span class="count">0</span></button>
+                    </div>
+                    <div class="ws-input" style="min-width: 240px;">
+                        <i class="fas fa-search"></i>
+                        <input type="search" class="form-control" placeholder="Tìm theo tiêu đề, nội dung..." data-search-target="#ticketList" aria-label="Tìm yêu cầu">
+                    </div>
+                </div>
+
+                <div id="ticketList" class="d-grid gap-3">
+                    <article th:each="t : ${tickets}" class="ws-ticket" data-item data-reveal
+                             th:attr="data-status=${t.status}, data-search=${t.subject + ' ' + t.message}">
+                        <div class="ws-ticket-head">
+                            <span class="ws-stat-icon" th:classappend="${t.status == 'RESOLVED' ? 'ws-stat-icon--green' : 'ws-stat-icon--amber'}">
+                                <i class="fas" th:classappend="${t.status == 'RESOLVED' ? 'fa-envelope-circle-check' : 'fa-envelope-open-text'}"></i>
+                            </span>
+                            <div class="flex-grow-1" style="min-width: 0;">
+                                <h3 class="ws-ticket-title" th:text="${t.subject}">Tiêu đề</h3>
+                                <p class="ws-ticket-preview" th:text="${t.message}">Nội dung</p>
+                                <div class="ws-ticket-meta">
+                                    <span><i class="far fa-clock me-1"></i><span th:text="${t.createdAt != null ? #temporals.format(t.createdAt, 'dd/MM/yyyy HH:mm') : ''}"></span></span>
+                                    <span class="ws-id" th:text="'Mã YC #' + ${t.id}">#1</span>
+                                    <span th:if="${t.status == 'PENDING'}" class="ws-status ws-status--warning">Đang chờ xử lý</span>
+                                    <span th:if="${t.status == 'RESOLVED'}" class="ws-status ws-status--success">Đã giải quyết</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-light btn-sm ws-ticket-toggle" type="button" data-bs-toggle="collapse"
+                                    th:attr="data-bs-target='#detail' + ${t.id}, aria-controls='detail' + ${t.id}" aria-expanded="false">
+                                <i class="fas fa-comment-dots me-2"></i>Hội thoại <i class="fas fa-chevron-down ms-2"></i>
+                            </button>
+                        </div>
+                        <div class="collapse" th:id="'detail' + ${t.id}">
+                            <div class="ws-ticket-body">
+                                <div class="ws-chat">
+                                    <div class="ws-chat-msg">
+                                        <span class="ws-avatar ws-avatar--sm ws-avatar--brand"><i class="fas fa-user"></i></span>
+                                        <div class="ws-chat-bubble"><small>Bạn đã gửi</small><span th:text="${t.message}"></span></div>
+                                    </div>
+                                    <div th:if="${t.adminResponse != null}" class="ws-chat-msg ws-chat-msg--admin">
+                                        <span class="ws-avatar ws-avatar--sm" data-tone="1"><i class="fas fa-headset"></i></span>
+                                        <div class="ws-chat-bubble"><small>Phản hồi từ WaterSys</small><span th:text="${t.adminResponse}"></span></div>
+                                    </div>
+                                    <div th:unless="${t.adminResponse != null}" class="ws-chat-msg ws-chat-msg--admin">
+                                        <span class="ws-avatar ws-avatar--sm" data-tone="1"><i class="fas fa-headset"></i></span>
+                                        <div class="ws-chat-bubble" style="background: #fff; color: var(--ws-muted); border-color: var(--ws-border);">
+                                            <small>Bộ phận CSKH đang xử lý</small>
+                                            <span class="ws-typing" aria-label="Đang soạn phản hồi"><span></span><span></span><span></span></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                    <div data-filter-empty class="ws-filter-empty">
+                        <div class="ws-card ws-empty py-4">
+                            <span class="ws-empty-icon"><i class="fas fa-magnifying-glass"></i></span>
+                            <h5>Không có yêu cầu phù hợp</h5>
+                            <p>Thử đổi bộ lọc hoặc từ khóa khác.</p>
+                        </div>
+                    </div>
+                </div>
+            </th:block>
+        </div>
+
+        <!-- KÊNH HỖ TRỢ -->
+        <div class="col-xl-4">
+            <div class="ws-panel-dark mb-3" data-reveal>
+                <h3 class="h5 fw-800 mb-1">Cần hỗ trợ khẩn cấp?</h3>
+                <p class="small mb-3">Mất nước, vỡ ống, nước đục... gọi ngay tổng đài 24/7 để được xử lý nhanh nhất.</p>
+                <a href="tel:0767895744" class="btn btn-white"><i class="fas fa-phone-volume me-2"></i>076 789 5744</a>
+                <div th:replace="~{fragments/ui :: bubbles}"></div>
+                <div th:replace="~{fragments/ui :: waves('')}"></div>
+            </div>
+            <div class="ws-card" data-reveal style="--d: 1">
+                <div class="ws-card-body">
+                    <div class="ws-section-label"><i class="fas fa-circle-question text-primary"></i> Câu hỏi thường gặp</div>
+                    <div class="ws-tip">
+                        <span class="ws-stat-icon ws-stat-icon--cyan"><i class="fas fa-clock"></i></span>
+                        <div><b>Bao lâu nhận được phản hồi?</b><p>Yêu cầu thường được phản hồi trong vòng 24 giờ làm việc.</p></div>
+                    </div>
+                    <div class="ws-tip">
+                        <span class="ws-stat-icon ws-stat-icon--amber"><i class="fas fa-file-invoice-dollar"></i></span>
+                        <div><b>Hóa đơn tăng bất thường?</b><p>Kiểm tra rò rỉ tại nhà, sau đó gửi yêu cầu kèm mã hóa đơn để đối soát chỉ số.</p></div>
+                    </div>
+                    <div class="ws-tip">
+                        <span class="ws-stat-icon ws-stat-icon--green"><i class="fas fa-people-roof"></i></span>
+                        <div><b>Đăng ký định mức nước?</b><p>Cập nhật số khối định mức trong <a th:href="@{/user/profile}">Hồ sơ của tôi</a>.</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</body>
+</html>

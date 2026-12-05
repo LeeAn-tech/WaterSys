@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/admin_layout}">
+<head>
+    <title>Hóa đơn &amp; Thu tiền - Quản trị WaterSys</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <div class="ws-page-header" data-reveal>
+        <div>
+            <div class="ws-eyebrow"><i class="fas fa-file-invoice-dollar"></i> Vận hành</div>
+            <h1 class="ws-page-title">Hóa đơn &amp; Thu tiền</h1>
+            <p class="ws-page-subtitle">Theo dõi chỉ số, xác nhận thu tiền (gạch nợ), in hóa đơn và hủy các hóa đơn ghi sai.</p>
+        </div>
+        <div class="ws-page-actions">
+            <a th:href="@{/admin/bills/create}" class="btn btn-water">
+                <i class="fas fa-circle-plus me-2"></i>Ghi chỉ số (Tạo HĐ)
+            </a>
+        </div>
+    </div>
+
+    <!-- TÓM TẮT (theo kết quả lọc hiện tại) -->
+    <th:block th:with="paidList=${bills.?[paymentStatus == 'PAID']},
+                       paidN=${#lists.size(paidList)},
+                       totalN=${#lists.size(bills)}">
+        <div class="ws-summary mb-4" data-reveal-stagger>
+            <div class="ws-summary-item">
+                <span class="ws-stat-icon"><i class="fas fa-file-invoice"></i></span>
+                <div><small>Hóa đơn hiển thị</small><b th:attr="data-count=${totalN}" th:text="${totalN}">0</b></div>
+            </div>
+            <div class="ws-summary-item">
+                <span class="ws-stat-icon ws-stat-icon--amber"><i class="fas fa-hourglass-half"></i></span>
+                <div><small>Chờ thu tiền</small><b th:attr="data-count=${totalN - paidN}" th:text="${totalN - paidN}">0</b></div>
+            </div>
+            <div class="ws-summary-item">
+                <span class="ws-stat-icon ws-stat-icon--green"><i class="fas fa-circle-check"></i></span>
+                <div><small>Đã thanh toán</small><b th:attr="data-count=${paidN}" th:text="${paidN}">0</b></div>
+            </div>
+            <div class="ws-summary-item">
+                <span class="ws-stat-icon ws-stat-icon--cyan"><i class="fas fa-percent"></i></span>
+                <div><small>Tỉ lệ thu (số HĐ)</small><b><span th:attr="data-count=${totalN > 0 ? paidN * 100.0 / totalN : 0}" th:text="${totalN > 0 ? #numbers.formatDecimal(paidN * 100.0 / totalN, 0, 'POINT', 0, 'COMMA') : 0}">0</span>%</b></div>
+            </div>
+        </div>
+    </th:block>
+
+    <!-- BỘ LỌC MÁY CHỦ -->
+    <div class="ws-card mb-4" data-reveal>
+        <div class="ws-toolbar">
+            <form th:action="@{/admin/bills}" method="get" class="row g-2 align-items-center">
+                <div class="col-md-5 col-lg-5">
+                    <div class="ws-input">
+                        <i class="fas fa-search"></i>
+                        <input type="text" name="keyword" class="form-control" placeholder="Tìm theo mã HĐ, tên khách, tài khoản..." th:value="${keyword}">
+                    </div>
+                </div>
+                <div class="col-md-3 col-lg-3">
+                    <div class="ws-input">
+                        <i class="far fa-calendar"></i>
+                        <select name="month" class="form-select" aria-label="Lọc theo tháng">
+                            <option value="">Tất cả các tháng</option>
+                            <option th:each="m : ${#numbers.sequence(1, 12)}" th:value="${m}" th:text="'Tháng ' + ${m}"
+                                    th:selected="${param.month != null and param.month[0] == #strings.toString(m)}">Tháng</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <button type="submit" class="btn btn-dark w-100"><i class="fas fa-filter me-2"></i>Lọc</button>
+                </div>
+                <div class="col-6 col-md-2" th:if="${(keyword != null and keyword != '') or (param.month != null and param.month[0] != '')}">
+                    <a th:href="@{/admin/bills}" class="btn btn-light w-100"><i class="fas fa-rotate-left me-2"></i>Xóa lọc</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BẢNG HÓA ĐƠN -->
+    <div class="ws-card ws-card--flush mb-4" data-reveal>
+        <div class="ws-card-header" th:unless="${#lists.isEmpty(bills)}">
+            <div class="ws-tabs" data-filter-target="#billRows">
+                <button type="button" class="ws-tab active" data-filter="all">Tất cả <span class="count">0</span></button>
+                <button type="button" class="ws-tab" data-filter="UNPAID" data-tone="warning"><i class="fas fa-hourglass-half"></i> Chờ thu <span class="count">0</span></button>
+                <button type="button" class="ws-tab" data-filter="PAID" data-tone="success"><i class="fas fa-circle-check"></i> Đã thu <span class="count">0</span></button>
+            </div>
+            <div class="ws-input" style="min-width: 220px;">
+                <i class="fas fa-bolt"></i>
+                <input type="search" class="form-control" placeholder="Lọc nhanh trong trang..." data-search-target="#billRows" aria-label="Lọc nhanh hóa đơn">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table ws-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Kỳ / Khách hàng</th>
+                        <th class="text-center">Chỉ số (Cũ → Mới)</th>
+                        <th class="text-center">Tiêu thụ</th>
+                        <th class="text-end">Tổng tiền</th>
+                        <th class="text-center">Trạng thái</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="billRows">
+                    <tr th:if="${#lists.isEmpty(bills)}" class="ws-empty-row">
+                        <td colspan="6">
+                            <div class="ws-empty">
+                                <span class="ws-empty-icon"><i class="fas fa-file-invoice"></i></span>
+                                <h5>Chưa có hóa đơn</h5>
+                                <p>Không tìm thấy hóa đơn nào khớp với bộ lọc.</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr th:each="bill : ${bills}" data-item
+                        th:with="paid=${bill.paymentStatus == 'PAID'}"
+                        th:attr="data-status=${paid ? 'PAID' : 'UNPAID'},
+                                 data-search=${bill.fullName + ' ' + bill.username + ' #' + bill.id + ' t' + bill.month + '/' + bill.year}">
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="ws-period" th:classappend="${paid ? 'ws-period--success' : ''}">
+                                    <b th:text="'T' + ${bill.month}">T10</b>
+                                    <small th:text="${bill.year}">2026</small>
+                                </span>
+                                <span class="ws-avatar ws-avatar--sm d-none d-md-inline-flex" th:attr="data-name=${bill.fullName}"><i class="fas fa-user"></i></span>
+                                <div>
+                                    <div class="ws-cell-title" th:text="${bill.fullName}">Tên Khách</div>
+                                    <div class="ws-cell-sub">
+                                        <span class="ws-id" th:text="'HĐ #' + ${bill.id}">#100</span>
+                                        <span><i class="fas fa-at opacity-50"></i> <span th:text="${bill.username}">username</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="ws-meter">
+                                <span class="old" th:text="${#numbers.formatDecimal(bill.oldIndex, 0, 'POINT', 0, 'COMMA')}">100</span>
+                                <i class="fas fa-arrow-right"></i>
+                                <span class="new" th:text="${#numbers.formatDecimal(bill.newIndex, 0, 'POINT', 0, 'COMMA')}">120</span>
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="ws-volume"><i class="fas fa-droplet"></i> <span th:text="${#numbers.formatDecimal(bill.newIndex - bill.oldIndex, 0, 'POINT', 0, 'COMMA')}"></span> m³</span>
+                        </td>
+                        <td class="text-end">
+                            <span class="ws-money ws-money--lg" th:classappend="${paid ? 'ws-money--paid' : ''}">
+                                <span th:text="${#numbers.formatDecimal(bill.totalMoney, 0, 'POINT', 0, 'COMMA')}"></span><small>đ</small>
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span th:if="${paid}" class="ws-status ws-status--success">Đã thanh toán</span>
+                            <span th:unless="${paid}" class="ws-status ws-status--warning">Chờ thu tiền</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="ws-actions">
+                                <a th:unless="${paid}" th:href="@{/admin/bills/pay/{id}(id=${bill.id})}"
+                                   class="ws-icon-btn ws-icon-btn--success"
+                                   data-confirm-title="Xác nhận đã thu tiền?"
+                                   th:attr="data-confirm=${'Gạch nợ hóa đơn #' + bill.id + ' của ' + bill.fullName + ' (' + #numbers.formatDecimal(bill.totalMoney, 0, 'POINT', 0, 'COMMA') + ' đ). Khách đã nộp tiền mặt hoặc chuyển khoản?'}"
+                                   data-confirm-ok="Đã thu tiền" data-confirm-tone="success" data-confirm-icon="fa-sack-dollar"
+                                   data-bs-toggle="tooltip" title="Xác nhận đã thu tiền (gạch nợ)" aria-label="Xác nhận đã thu tiền">
+                                    <i class="fas fa-check-double"></i>
+                                </a>
+                                <a th:href="@{/admin/bills/print/{id}(id=${bill.id})}" target="_blank" rel="noopener"
+                                   class="ws-icon-btn ws-icon-btn--primary" data-bs-toggle="tooltip" title="In / Xuất PDF" aria-label="In hóa đơn">
+                                    <i class="fas fa-print"></i>
+                                </a>
+                                <form th:unless="${paid}" th:action="@{/admin/bills/delete/{id}(id=${bill.id})}" method="post" class="d-inline"
+                                      data-confirm-title="Hủy hóa đơn này?"
+                                      th:attr="data-confirm=${'Hóa đơn #' + bill.id + ' (tháng ' + bill.month + '/' + bill.year + ') sẽ bị xóa. Chỉ nên hủy khi ghi sai chỉ số — hành động không thể hoàn tác.'}"
+                                      data-confirm-ok="Hủy hóa đơn" data-confirm-icon="fa-file-circle-xmark">
+                                    <button type="submit" class="ws-icon-btn ws-icon-btn--danger" data-bs-toggle="tooltip" title="Hủy hóa đơn" aria-label="Hủy hóa đơn">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                                <span th:if="${paid}" class="ws-icon-btn" style="opacity: .45; cursor: not-allowed;" data-bs-toggle="tooltip" title="Hóa đơn đã thu tiền không thể hủy">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr data-filter-empty class="ws-filter-empty ws-empty-row">
+                        <td colspan="6">
+                            <div class="ws-empty py-4">
+                                <span class="ws-empty-icon"><i class="fas fa-magnifying-glass"></i></span>
+                                <h5>Không có hóa đơn phù hợp</h5>
+                                <p>Thử đổi tab trạng thái hoặc từ khóa lọc nhanh.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="ws-card-footer d-flex justify-content-between align-items-center" th:if="${totalPages > 1}">
+            <small class="text-muted fw-semibold">Trang <span class="text-primary" th:text="${currentPage}"></span> / <span th:text="${totalPages}"></span></small>
+            <nav aria-label="Phân trang">
+                <ul class="pagination pagination-sm m-0">
+                    <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/bills(page=${currentPage - 1}, keyword=${keyword}, month=${param.month})}"><i class="fas fa-chevron-left"></i></a>
+                    </li>
+                    <li class="page-item active"><span class="page-link" th:text="${currentPage}">1</span></li>
+                    <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/bills(page=${currentPage + 1}, keyword=${keyword}, month=${param.month})}"><i class="fas fa-chevron-right"></i></a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+</section>
+</body>
+</html>

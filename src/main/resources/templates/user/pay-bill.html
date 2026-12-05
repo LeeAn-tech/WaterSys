@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Thanh toán hóa đơn - WaterSys</title>
+</head>
+<body>
+<section layout:fragment="content">
+<th:block th:with="usage=${bill.newIndex - bill.oldIndex},
+                   amount=${#numbers.formatDecimal(bill.totalMoney, 0, 'POINT', 0, 'COMMA')}">
+
+    <a th:href="@{/user/bills}" class="ws-back"><i class="fas fa-arrow-left"></i> Quay lại danh sách hóa đơn</a>
+
+    <div class="ws-page-header" data-reveal>
+        <div>
+            <div class="ws-eyebrow"><i class="fas fa-qrcode"></i> Thanh toán trực tuyến</div>
+            <h1 class="ws-page-title">Thanh toán hóa đơn tiền nước</h1>
+            <p class="ws-page-subtitle">Kiểm tra thông tin, quét mã VietQR bằng ứng dụng ngân hàng rồi xác nhận sau khi chuyển khoản.</p>
+        </div>
+    </div>
+
+    <div class="ws-card mb-4" data-reveal>
+        <div class="ws-card-body py-3">
+            <ol class="ws-stepper" aria-label="Các bước thanh toán">
+                <li class="is-done">Kiểm tra hóa đơn</li>
+                <li class="is-active">Quét mã &amp; chuyển khoản</li>
+                <li>Xác nhận đã chuyển</li>
+                <li>Nhận biên lai</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- BIÊN LAI -->
+        <div class="col-lg-7" data-reveal>
+            <div class="ws-card ws-card--flush h-100">
+                <div class="ws-card-header">
+                    <h2 class="ws-card-title">
+                        <span class="ws-title-icon"><i class="fas fa-receipt"></i></span>
+                        <span>Hóa đơn tiền nước<small th:text="'Mã HĐ #' + ${bill.id}">Mã HĐ</small></span>
+                    </h2>
+                    <span class="ws-status ws-status--primary">Kỳ thu: Tháng <span th:text="${bill.month} + '/' + ${bill.year}"></span></span>
+                </div>
+
+                <div class="ws-card-body">
+                    <dl class="ws-dl mb-4 p-3 rounded-3" style="background: var(--ws-surface-2); border: 1px solid var(--ws-border);">
+                        <div class="ws-dl-row">
+                            <dt>Khách hàng</dt>
+                            <dd class="text-uppercase" th:text="${bill.fullName}">TÊN KHÁCH HÀNG</dd>
+                        </div>
+                        <div class="ws-dl-row">
+                            <dt>Mã tài khoản</dt>
+                            <dd th:text="${bill.username}">username</dd>
+                        </div>
+                        <div class="ws-dl-row">
+                            <dt>Ngày lập</dt>
+                            <dd th:text="${bill.createdAt != null ? #temporals.format(bill.createdAt, 'dd/MM/yyyy') : #temporals.format(#temporals.createNow(), 'dd/MM/yyyy')}">01/01/2026</dd>
+                        </div>
+                    </dl>
+
+                    <div class="ws-section-label"><i class="fas fa-list-ul"></i> Chi tiết sử dụng</div>
+                    <dl class="ws-estimate mb-3">
+                        <div><dt>Chỉ số đầu kỳ</dt><dd class="text-muted" th:text="${#numbers.formatDecimal(bill.oldIndex, 0, 'POINT', 0, 'COMMA')}">0</dd></div>
+                        <div><dt>Chỉ số cuối kỳ</dt><dd th:text="${#numbers.formatDecimal(bill.newIndex, 0, 'POINT', 0, 'COMMA')}">0</dd></div>
+                        <div>
+                            <dt>Khối lượng tiêu thụ</dt>
+                            <dd><span class="ws-volume"><i class="fas fa-droplet"></i> <span th:text="${#numbers.formatDecimal(usage, 0, 'POINT', 0, 'COMMA')}">0</span> m³</span></dd>
+                        </div>
+                        <div th:if="${bill.subTotal != null}"><dt>Tiền nước</dt><dd th:text="${#numbers.formatDecimal(bill.subTotal, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</dd></div>
+                        <div th:if="${bill.vatFee != null}"><dt>Thuế GTGT (5%)</dt><dd th:text="${#numbers.formatDecimal(bill.vatFee, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</dd></div>
+                        <div th:if="${bill.envFee != null}"><dt>Phí thoát nước (gồm VAT)</dt><dd th:text="${#numbers.formatDecimal(bill.envFee, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</dd></div>
+                    </dl>
+
+                    <div class="ws-total ws-total--dark position-relative overflow-hidden">
+                        <div class="ws-total-label">Tổng thanh toán</div>
+                        <div class="ws-total-value">
+                            <span th:attr="data-count=${bill.totalMoney}" th:text="${amount}">0</span> <small>đ</small>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <div class="ws-tip">
+                            <span class="ws-stat-icon"><i class="fas fa-mobile-screen-button"></i></span>
+                            <div><b>Chuyển đúng nội dung và số tiền</b><p>Giúp hệ thống đối soát nhanh, tránh nhầm lẫn giữa các kỳ hóa đơn.</p></div>
+                        </div>
+                        <div class="ws-tip">
+                            <span class="ws-stat-icon ws-stat-icon--green"><i class="fas fa-receipt"></i></span>
+                            <div><b>Nhận biên lai điện tử</b><p>Sau khi xác nhận, hóa đơn chuyển sang "Đã thanh toán" và biên lai được lưu trong Lịch sử thanh toán.</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QR THANH TOÁN -->
+        <div class="col-lg-5" data-reveal style="--d: 1">
+            <div class="ws-card h-100 d-flex flex-column">
+                <div class="ws-card-body d-flex flex-column flex-grow-1 text-center">
+                    <h2 class="h5 fw-800 mb-1">Quét mã để thanh toán</h2>
+                    <p class="text-muted small mb-4">Hỗ trợ mọi ứng dụng ngân hàng và ví điện tử có tính năng VietQR</p>
+
+                    <div class="mb-4">
+                        <div class="ws-qr-scan">
+                            <div class="ws-qr-frame">
+                                <span class="ws-qr-line" aria-hidden="true"></span>
+                                <div class="ws-qr-crop">
+                                    <img th:src="@{/images/VIETQR.png}" alt="Mã VietQR thanh toán tiền nước">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-2 mb-4">
+                        <span class="ws-status"><i class="fas fa-building-columns"></i> Ngân hàng</span>
+                        <span class="ws-status"><i class="fas fa-wallet"></i> MoMo</span>
+                        <span class="ws-status"><i class="fas fa-mobile-screen"></i> ZaloPay</span>
+                    </div>
+
+                    <div class="alert alert-warning text-start mb-4 d-block">
+                        <div class="fw-bold mb-2"><i class="fas fa-triangle-exclamation me-2"></i>Thông tin chuyển khoản</div>
+                        <ul class="ws-steps">
+                            <li>
+                                <span>1</span>
+                                <div>Nội dung chuyển khoản (bấm để sao chép):<br>
+                                    <button type="button" class="ws-copy mt-1" th:attr="data-copy=${'THANHTOAN ' + bill.id}">
+                                        <span th:text="'THANHTOAN ' + ${bill.id}">THANHTOAN 1</span><i class="far fa-copy"></i>
+                                    </button>
+                                </div>
+                            </li>
+                            <li>
+                                <span>2</span>
+                                <div>Số tiền chính xác:<br>
+                                    <button type="button" class="ws-copy mt-1" th:attr="data-copy=${#numbers.formatDecimal(bill.totalMoney, 1, 'NONE', 0, 'POINT')}">
+                                        <span th:text="${amount} + ' đ'">0 đ</span><i class="far fa-copy"></i>
+                                    </button>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <form th:action="@{/user/bills/pay/confirm}" method="post" class="mt-auto"
+                          data-confirm-title="Xác nhận đã chuyển khoản?"
+                          th:attr="data-confirm=${'Bạn xác nhận đã chuyển ' + amount + ' đ với nội dung THANHTOAN ' + bill.id + '. Hệ thống sẽ ghi nhận hóa đơn là đã thanh toán.'}"
+                          data-confirm-ok="Tôi đã chuyển khoản" data-confirm-tone="success" data-confirm-icon="fa-money-bill-transfer">
+                        <input type="hidden" name="billId" th:value="${bill.id}">
+                        <button type="submit" class="btn btn-success btn-lg w-100" data-loading-text="Đang xác nhận thanh toán...">
+                            <i class="fas fa-circle-check fs-5 me-2"></i> Tôi đã chuyển khoản xong
+                        </button>
+                    </form>
+                    <p class="text-muted small mt-3 mb-0"><i class="fas fa-lock me-1"></i> Giao dịch được mã hóa và bảo mật</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</th:block>
+</section>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a2036">
+    <title layout:title-pattern="$CONTENT_TITLE">Quản trị hệ thống - WaterSys</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
+
+    <!-- Áp dụng trạng thái giao diện trước khi vẽ trang (tránh nhấp nháy) -->
+    <script>
+        (function (d) {
+            d.documentElement.classList.add('ws-js');
+            try { if (localStorage.getItem('ws-sidebar') === 'mini') d.documentElement.classList.add('ws-sidebar-mini'); } catch (e) {}
+        })(document);
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/watersys.css}">
+
+    <style>
+        /* Giữ tương thích với các biến màu cũ mà trang con có thể tham chiếu */
+        :root {
+            --admin-primary: var(--ws-navy-900);
+            --admin-secondary: var(--ws-navy-800);
+            --admin-accent: var(--ws-primary);
+        }
+    </style>
+</head>
+<body>
+
+<div class="ws-app">
+
+    <!-- ================= THANH ĐIỀU HƯỚNG BÊN (SIDEBAR) ================= -->
+    <aside class="ws-sidebar offcanvas-xl offcanvas-start" tabindex="-1" id="wsSidebar" aria-label="Điều hướng quản trị">
+        <div class="ws-sidebar-brand">
+            <a class="ws-brand ws-brand--light" th:href="@{/admin/dashboard}">
+                <img class="ws-brand-mark" th:src="@{/images/logo-mark.svg}" alt="Logo WaterSys">
+                <span class="ws-brand-text">
+                    <span class="ws-brand-name">Water<span>Sys</span></span>
+                    <span class="ws-brand-sub">Quản trị cấp nước</span>
+                </span>
+            </a>
+            <button type="button" class="btn-close btn-close-white d-xl-none" data-bs-dismiss="offcanvas" data-bs-target="#wsSidebar" aria-label="Đóng menu"></button>
+        </div>
+
+        <div class="offcanvas-body ws-sidebar-body">
+            <div class="ws-nav-label">Tổng quan</div>
+            <nav class="ws-nav">
+                <a class="ws-nav-link" th:classappend="${activePage == 'dashboard' ? 'active' : ''}" th:href="@{/admin/dashboard}">
+                    <i class="fas fa-gauge-high"></i><span>Bảng điều khiển</span>
+                </a>
+            </nav>
+
+            <div class="ws-nav-label">Vận hành</div>
+            <nav class="ws-nav">
+                <a class="ws-nav-link" th:classappend="${activePage == 'create_bill' ? 'active' : ''}" th:href="@{/admin/bills/create}" data-match="/admin/create-bill">
+                    <i class="fas fa-pen-nib"></i><span>Ghi chỉ số nước</span>
+                </a>
+                <a class="ws-nav-link" th:classappend="${activePage == 'bills' ? 'active' : ''}" th:href="@{/admin/bills}">
+                    <i class="fas fa-file-invoice-dollar"></i><span>Hóa đơn &amp; Thu tiền</span>
+                </a>
+            </nav>
+
+            <div class="ws-nav-label">Khách hàng</div>
+            <nav class="ws-nav">
+                <a class="ws-nav-link" th:classappend="${activePage == 'users' ? 'active' : ''}" th:href="@{/admin/users}">
+                    <i class="fas fa-users"></i><span>Hộ dùng nước</span>
+                </a>
+                <a class="ws-nav-link" th:classappend="${activePage == 'support' ? 'active' : ''}" th:href="@{/admin/support}">
+                    <i class="fas fa-comments"></i><span>Phản hồi khách hàng</span>
+                </a>
+            </nav>
+
+            <div class="ws-nav-label">Tài khoản</div>
+            <nav class="ws-nav">
+                <a class="ws-nav-link" th:classappend="${activePage == 'profile' ? 'active' : ''}" th:href="@{/admin/profile}">
+                    <i class="fas fa-user-shield"></i><span>Hồ sơ quản trị</span>
+                </a>
+            </nav>
+
+            <div class="ws-sidebar-footer">
+                <div class="ws-help-card">
+                    <span class="ws-help-icon"><i class="fas fa-gauge"></i></span>
+                    <strong>Kỳ ghi chỉ số</strong>
+                    Chọn hộ dùng nước và nhập chỉ số đồng hồ để lập hóa đơn mới.
+                    <a th:href="@{/admin/bills/create}" class="btn btn-white btn-sm w-100">
+                        <i class="fas fa-plus me-2"></i>Ghi chỉ số ngay
+                    </a>
+                </div>
+                <div class="ws-side-user">
+                    <span class="ws-avatar ws-avatar--sm ws-avatar--brand" th:attr="data-name=${#authentication.name}"><i class="fas fa-user-tie"></i></span>
+                    <div>
+                        <b sec:authentication="name">admin</b>
+                        <small>Quản trị viên</small>
+                    </div>
+                    <a th:href="@{/logout}" data-bs-toggle="tooltip" title="Đăng xuất" aria-label="Đăng xuất"><i class="fas fa-power-off"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/ui :: waves('')}"></div>
+        <div th:replace="~{fragments/ui :: bubbles}"></div>
+    </aside>
+
+    <!-- ================= KHU VỰC CHÍNH ================= -->
+    <div class="ws-main">
+
+        <header class="ws-topbar">
+            <button class="ws-topbar-toggle d-xl-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#wsSidebar" aria-controls="wsSidebar" aria-label="Mở menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <button class="ws-topbar-toggle ws-collapse-btn d-none d-xl-inline-flex" type="button" data-ws-collapse aria-label="Thu gọn menu">
+                <i class="fas fa-angles-left"></i>
+            </button>
+            <a class="d-xl-none" th:href="@{/admin/dashboard}" aria-label="WaterSys">
+                <img th:src="@{/images/logo-mark.svg}" alt="" width="34" height="34">
+            </a>
+
+            <!-- Tìm nhanh hóa đơn (theo tên khách, tài khoản hoặc mã HĐ) -->
+            <form class="ws-topbar-search d-none d-md-block" th:action="@{/admin/bills}" method="get" role="search">
+                <i class="fas fa-magnifying-glass"></i>
+                <input type="search" name="keyword" placeholder="Tìm hóa đơn theo tên khách, mã HĐ..." aria-label="Tìm hóa đơn">
+                <kbd>/</kbd>
+            </form>
+
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <span class="ws-topbar-chip ws-clock d-none d-lg-inline-flex">
+                    <span class="ws-live-dot"></span>
+                    <span th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy')}">01/01/2026</span>
+                    <span class="text-muted">·</span>
+                    <span data-ws-clock>--:--:--</span>
+                </span>
+
+                <a th:href="@{/admin/bills/create}" class="btn btn-water btn-sm d-none d-lg-inline-flex">
+                    <i class="fas fa-pen-nib me-2"></i>Ghi chỉ số
+                </a>
+                <a th:href="@{/admin/support}" class="ws-icon-btn d-none d-sm-inline-flex" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Phản hồi khách hàng" aria-label="Phản hồi khách hàng">
+                    <i class="far fa-bell"></i>
+                </a>
+                <button type="button" class="ws-icon-btn d-none d-sm-inline-flex" data-ws-fullscreen data-bs-toggle="tooltip" data-bs-placement="bottom" title="Toàn màn hình" aria-label="Toàn màn hình">
+                    <i class="fas fa-expand"></i>
+                </button>
+
+                <div class="dropdown">
+                    <a class="ws-user-toggle dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="ws-avatar ws-avatar--sm ws-avatar--brand" th:attr="data-name=${#authentication.name}"><i class="fas fa-user-tie"></i></span>
+                        <span class="ws-user-meta d-none d-md-flex">
+                            <b sec:authentication="name">Quản trị viên</b>
+                            <small>System Admin</small>
+                        </span>
+                        <i class="fas fa-chevron-down d-none d-md-inline"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end mt-2" style="min-width: 240px;">
+                        <li class="ws-dropdown-header">Đăng nhập với quyền quản trị <b sec:authentication="name">admin</b></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/profile}"><i class="fas fa-user-shield"></i> Hồ sơ quản trị</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/users/export}"><i class="fas fa-file-excel"></i> Xuất danh sách Excel</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger fw-semibold" th:href="@{/logout}">
+                                <i class="fas fa-power-off"></i> Đăng xuất an toàn
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="ws-content">
+            <div layout:fragment="content"></div>
+        </main>
+
+        <footer class="ws-footer">
+            <span>&copy; <span th:text="${#temporals.year(#temporals.createNow())}">2026</span> <b>WaterSys Management</b> — Hệ thống quản trị cấp nước</span>
+            <span><i class="fas fa-shield-halved me-1"></i> Khu vực dành riêng cho quản trị viên</span>
+        </footer>
+    </div>
+</div>
+
+<!-- Thông báo flash từ máy chủ → hiển thị dạng toast -->
+<div th:if="${success}" data-flash="success" th:attr="data-message=${success}" hidden></div>
+<div th:if="${error}" data-flash="error" th:attr="data-message=${error}" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/watersys-ui.js}"></script>
+
+</body>
+</html>

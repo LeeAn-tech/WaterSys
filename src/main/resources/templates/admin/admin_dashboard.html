@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/admin_layout}">
+<head>
+    <title>Bảng điều khiển - Quản trị WaterSys</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <!-- ================= BANNER ================= -->
+    <div class="ws-welcome" data-reveal>
+        <div class="ws-welcome-kicker"><i class="fas fa-gauge-high"></i> Trung tâm điều hành cấp nước</div>
+        <h1><span data-ws-greeting>Xin chào</span>, <span class="ws-hl" th:text="${#authentication.name}">admin</span>!</h1>
+        <p>
+            Hệ thống đang quản lý <b class="text-white" th:text="${customerCount}">0</b> hộ dùng nước với
+            <b class="text-white" th:text="${billCount}">0</b> hóa đơn. Tỉ lệ thu tiền hiện tại đạt
+            <b class="text-white" th:text="${#numbers.formatDecimal(collectionRate, 0, 'POINT', 1, 'COMMA')} + '%'">0%</b>.
+        </p>
+        <div class="ws-welcome-chips">
+            <span class="ws-glass-chip ws-glass-chip--warn" th:if="${unpaidCount > 0}"><i class="fas fa-hourglass-half"></i><span th:text="${unpaidCount} + ' hóa đơn chờ thu'"></span></span>
+            <span class="ws-glass-chip" th:classappend="${pendingTickets > 0 ? 'ws-glass-chip--warn' : 'ws-glass-chip--ok'}">
+                <i class="fas" th:classappend="${pendingTickets > 0 ? 'fa-envelope-open-text' : 'fa-circle-check'}"></i>
+                <span th:text="${pendingTickets > 0 ? pendingTickets + ' phản hồi chờ trả lời' : 'Không có phản hồi tồn đọng'}"></span>
+            </span>
+            <span class="ws-glass-chip"><i class="fas fa-droplet"></i><span th:text="${#numbers.formatDecimal(totalUsage, 0, 'POINT', 0, 'COMMA')} + ' m³ đã cấp'"></span></span>
+        </div>
+        <div class="ws-welcome-actions">
+            <a th:href="@{/admin/bills/create}" class="btn btn-water btn-lg"><i class="fas fa-pen-nib me-2"></i>Ghi chỉ số nước</a>
+            <a th:href="@{/admin/users/export}" class="btn btn-ghost-light btn-lg"><i class="fas fa-file-excel me-2"></i>Xuất Excel</a>
+        </div>
+
+        <div th:replace="~{fragments/ui :: drop}"></div>
+        <div th:replace="~{fragments/ui :: bubbles}"></div>
+        <div th:replace="~{fragments/ui :: waves('ws-waves--bg')}"></div>
+    </div>
+
+    <!-- ================= KPI ================= -->
+    <div class="row g-3 g-xl-4 mb-4 ws-overlap" data-reveal-stagger>
+        <div class="col-sm-6 col-xl-3">
+            <div class="ws-stat ws-stat--stack">
+                <span class="ws-stat-icon"><i class="fas fa-users"></i></span>
+                <div class="ws-stat-body">
+                    <div class="ws-stat-label">Hộ dùng nước</div>
+                    <div class="ws-stat-value"><span th:attr="data-count=${customerCount}" th:text="${customerCount}">0</span><span class="ws-stat-unit">hộ</span></div>
+                    <div class="ws-stat-foot">
+                        <span th:text="'Tổng ' + ${users != null ? users.size() : 0} + ' tài khoản'">Tổng tài khoản</span>
+                        <a th:href="@{/admin/users}" class="ws-card-link small">Xem <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+                <svg class="ws-stat-deco" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0,28 C30,14 70,40 110,24 C150,8 175,26 200,18 L200,46 L0,46 Z"/></svg>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="ws-stat ws-stat--stack">
+                <span class="ws-stat-icon ws-stat-icon--green"><i class="fas fa-sack-dollar"></i></span>
+                <div class="ws-stat-body">
+                    <div class="ws-stat-label">Doanh thu đã thu</div>
+                    <div class="ws-stat-value"><span th:attr="data-count=${paidRevenue}" th:text="${#numbers.formatDecimal(paidRevenue, 0, 'POINT', 0, 'COMMA')}">0</span><span class="ws-stat-unit">đ</span></div>
+                    <div class="ws-stat-foot">
+                        <span th:text="${paidCount} + ' hóa đơn đã thu'">0</span>
+                        <span class="ws-trend ws-trend--good"><i class="fas fa-check"></i><span th:text="${#numbers.formatDecimal(collectionRate, 0, 'POINT', 1, 'COMMA')} + '%'">0%</span></span>
+                    </div>
+                </div>
+                <svg class="ws-stat-deco ws-stat-deco--green" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0,20 C45,36 85,6 125,22 C160,36 182,24 200,26 L200,46 L0,46 Z"/></svg>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="ws-stat ws-stat--stack">
+                <span class="ws-stat-icon ws-stat-icon--amber"><i class="fas fa-hand-holding-dollar"></i></span>
+                <div class="ws-stat-body">
+                    <div class="ws-stat-label">Công nợ chưa thu</div>
+                    <div class="ws-stat-value"><span th:attr="data-count=${unpaidRevenue}" th:text="${#numbers.formatDecimal(unpaidRevenue, 0, 'POINT', 0, 'COMMA')}">0</span><span class="ws-stat-unit">đ</span></div>
+                    <div class="ws-stat-foot">
+                        <span th:text="${unpaidCount} + ' hóa đơn chờ thu'">0</span>
+                        <a th:href="@{/admin/bills}" class="ws-card-link small">Thu tiền <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+                <svg class="ws-stat-deco ws-stat-deco--amber" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0,24 C40,40 90,8 130,24 C165,38 185,22 200,20 L200,46 L0,46 Z"/></svg>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="ws-stat ws-stat--stack">
+                <span class="ws-stat-icon ws-stat-icon--cyan"><i class="fas fa-faucet-drip"></i></span>
+                <div class="ws-stat-body">
+                    <div class="ws-stat-label">Sản lượng nước tiêu thụ</div>
+                    <div class="ws-stat-value"><span th:attr="data-count=${totalUsage}" th:text="${#numbers.formatDecimal(totalUsage, 0, 'POINT', 0, 'COMMA')}">0</span><span class="ws-stat-unit">m³</span></div>
+                    <div class="ws-stat-foot">
+                        <span>Bình quân</span>
+                        <span class="ws-trend"><i class="fas fa-droplet"></i><span th:text="${billCount > 0 ? #numbers.formatDecimal(totalUsage / billCount, 0, 'POINT', 1, 'COMMA') + ' m³/HĐ' : '0 m³/HĐ'}">0</span></span>
+                    </div>
+                </div>
+                <svg class="ws-stat-deco" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0,30 C40,10 80,44 120,26 C160,10 180,20 200,16 L200,46 L0,46 Z"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= BIỂU ĐỒ DOANH THU + TỈ LỆ THU ================= -->
+    <div class="row g-3 g-xl-4 mb-4">
+        <div class="col-xl-8" data-reveal>
+            <div class="ws-card h-100">
+                <div class="ws-card-header">
+                    <h2 class="ws-card-title">
+                        <span class="ws-title-icon"><i class="fas fa-chart-column"></i></span>
+                        <span>Doanh thu tiền nước theo kỳ<small>12 kỳ gần nhất · đã thu và chưa thu</small></span>
+                    </h2>
+                    <div class="ws-legend" aria-hidden="true">
+                        <span><i class="ws-swatch" style="background: #0e875c;"></i>Đã thu</span>
+                        <span><i class="ws-swatch" style="background: #e3a13b;"></i>Chưa thu</span>
+                    </div>
+                </div>
+                <div class="ws-card-body">
+                    <div class="ws-chart" data-chart aria-label="Biểu đồ doanh thu tiền nước theo kỳ" data-height="280"
+                         data-source="#revenueTable" data-format="money"
+                         data-series='[{"key":"paid","name":"Đã thu","color":"#0e875c"},{"key":"unpaid","name":"Chưa thu","color":"#e3a13b"}]'
+                         data-extras='[{"key":"usage","name":"Sản lượng","format":"m3"}]'
+                         data-empty="Chưa có hóa đơn nào để thống kê doanh thu."></div>
+
+                    <details class="ws-data-table mt-2" th:unless="${#lists.isEmpty(revenueChart)}">
+                        <summary><i class="fas fa-chevron-right"></i> Xem dạng bảng số liệu</summary>
+                        <div class="table-responsive">
+                            <table id="revenueTable">
+                                <thead><tr><th>Kỳ</th><th class="text-end">Đã thu</th><th class="text-end">Chưa thu</th><th class="text-end">Sản lượng</th></tr></thead>
+                                <tbody>
+                                    <tr th:each="r : ${revenueChart}"
+                                        th:attr="data-month=${r['month']}, data-year=${r['year']}, data-paid=${r['paid']}, data-unpaid=${r['unpaid']}, data-usage=${r['usage']}">
+                                        <td th:text="'Tháng ' + ${r['month']} + '/' + ${r['year']}">Tháng</td>
+                                        <td class="text-end" th:text="${#numbers.formatDecimal(r['paid'], 0, 'POINT', 0, 'COMMA')} + ' đ'">0</td>
+                                        <td class="text-end" th:text="${#numbers.formatDecimal(r['unpaid'], 0, 'POINT', 0, 'COMMA')} + ' đ'">0</td>
+                                        <td class="text-end" th:text="${#numbers.formatDecimal(r['usage'], 0, 'POINT', 0, 'COMMA')} + ' m³'">0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4" data-reveal style="--d: 1">
+            <div class="ws-card h-100">
+                <div class="ws-card-header">
+                    <h2 class="ws-card-title">
+                        <span class="ws-title-icon ws-title-icon--success"><i class="fas fa-bullseye"></i></span>
+                        <span>Tiến độ thu tiền<small>Trên tổng giá trị hóa đơn đã phát hành</small></span>
+                    </h2>
+                </div>
+                <div class="ws-card-body">
+                    <div class="d-flex align-items-center gap-4 mb-4">
+                        <div class="ws-ring" th:attr="data-p=${collectionRate}" role="img" th:aria-label="'Đã thu ' + ${collectionRate} + ' phần trăm'">
+                            <div>
+                                <b><span th:attr="data-count=${collectionRate}, data-decimals=1" th:text="${#numbers.formatDecimal(collectionRate, 0, 'POINT', 1, 'COMMA')}">0</span>%</b>
+                                <small>đã thu</small>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="ws-stat-label mb-1">Tổng phát hành</div>
+                            <div class="fw-800 text-ink fs-5" th:text="${#numbers.formatDecimal(totalRevenue, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</div>
+                            <div class="ws-stat-note mt-1" th:text="${billCount} + ' hóa đơn'">0 hóa đơn</div>
+                        </div>
+                    </div>
+
+                    <div class="ws-split mb-2" role="img" th:aria-label="'Đã thu ' + ${paidCount} + ' hóa đơn, chưa thu ' + ${unpaidCount} + ' hóa đơn'">
+                        <span th:if="${paidCount > 0}" style="background: #0e875c;" th:attr="data-w=${billCount > 0 ? paidCount * 100.0 / billCount : 0}"></span>
+                        <span th:if="${unpaidCount > 0}" style="background: #e3a13b;" th:attr="data-w=${billCount > 0 ? unpaidCount * 100.0 / billCount : 0}"></span>
+                    </div>
+                    <div class="ws-gauge-legend mt-3">
+                        <div><span><i class="ws-swatch me-2" style="background: #0e875c;"></i>Hóa đơn đã thu</span><b th:text="${paidCount}">0</b></div>
+                        <div><span><i class="ws-swatch me-2" style="background: #e3a13b;"></i>Hóa đơn chờ thu</span><b th:text="${unpaidCount}">0</b></div>
+                        <div><span><i class="fas fa-envelope-open-text me-2 text-primary"></i>Phản hồi chờ trả lời</span><b th:text="${pendingTickets}">0</b></div>
+                    </div>
+                    <a th:href="@{/admin/bills}" class="btn btn-light w-100 mt-4"><i class="fas fa-file-invoice-dollar me-2"></i>Đến trang thu tiền</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= THAO TÁC NHANH ================= -->
+    <div class="ws-card mb-4" data-reveal>
+        <div class="ws-card-body">
+            <div class="ws-stat-label mb-3">Thao tác nhanh</div>
+            <div class="ws-quick-grid ws-quick-grid--wide">
+                <a th:href="@{/admin/bills/create}" class="ws-quick">
+                    <span class="ws-stat-icon" style="width: 38px; height: 38px; border-radius: 11px; font-size: .95rem;"><i class="fas fa-pen-nib"></i></span>
+                    <span>Ghi chỉ số<small>Lập hóa đơn</small></span>
+                    <i class="fas fa-chevron-right ws-quick-arrow"></i>
+                </a>
+                <a th:href="@{/admin/users/add}" class="ws-quick">
+                    <span class="ws-stat-icon ws-stat-icon--green" style="width: 38px; height: 38px; border-radius: 11px; font-size: .95rem;"><i class="fas fa-user-plus"></i></span>
+                    <span>Thêm hộ<small>Tạo tài khoản</small></span>
+                    <i class="fas fa-chevron-right ws-quick-arrow"></i>
+                </a>
+                <a th:href="@{/admin/bills}" class="ws-quick">
+                    <span class="ws-stat-icon ws-stat-icon--amber" style="width: 38px; height: 38px; border-radius: 11px; font-size: .95rem;"><i class="fas fa-file-invoice-dollar"></i></span>
+                    <span>Thu tiền<small>Gạch nợ, in HĐ</small></span>
+                    <i class="fas fa-chevron-right ws-quick-arrow"></i>
+                </a>
+                <a th:href="@{/admin/support}" class="ws-quick">
+                    <span class="ws-stat-icon ws-stat-icon--cyan" style="width: 38px; height: 38px; border-radius: 11px; font-size: .95rem;"><i class="fas fa-comments"></i></span>
+                    <span>Phản hồi<small th:text="${pendingTickets} + ' đang chờ'">Hỗ trợ khách</small></span>
+                    <i class="fas fa-chevron-right ws-quick-arrow"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= HỘ DÙNG NƯỚC + HÓA ĐƠN MỚI ================= -->
+    <div class="row g-3 g-xl-4">
+        <div class="col-xl-8" data-reveal>
+            <div class="ws-card ws-card--flush h-100">
+                <div class="ws-card-header">
+                    <h2 class="ws-card-title">
+                        <span class="ws-title-icon"><i class="fas fa-house-chimney-user"></i></span>
+                        <span>Hộ dùng nước<small>Ghi chỉ số, chỉnh sửa nhanh từ bảng điều khiển</small></span>
+                    </h2>
+                    <div class="d-flex gap-2">
+                        <a th:href="@{/admin/users}" class="btn btn-light btn-sm">Xem tất cả</a>
+                        <a th:href="@{/admin/users/add}" class="btn btn-success btn-sm"><i class="fas fa-plus me-1"></i> Thêm hộ</a>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table ws-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Chủ hộ</th>
+                                <th>Địa chỉ lắp đặt</th>
+                                <th class="text-center">Định mức</th>
+                                <th class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(users)}" class="ws-empty-row">
+                                <td colspan="4">
+                                    <div class="ws-empty py-4">
+                                        <span class="ws-empty-icon"><i class="fas fa-users"></i></span>
+                                        <h5>Chưa có dữ liệu khách hàng</h5>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:each="u, it : ${users}" th:if="${it.index < 6}">
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span class="ws-avatar ws-avatar--sm" th:attr="data-name=${u.fullName}"><i class="fas fa-user"></i></span>
+                                        <div>
+                                            <div class="ws-cell-title" th:text="${u.fullName}">Tên khách</div>
+                                            <div class="ws-cell-sub">
+                                                <span class="ws-id" th:text="'#' + ${u.id}">#1</span>
+                                                <span><i class="fas fa-at opacity-50"></i> <span th:text="${u.username}">username</span></span>
+                                                <span th:if="${u.role == 'ADMIN'}" class="ws-status ws-status--danger py-0 px-2" style="font-size: .68rem;">ADMIN</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="max-width: 240px;"><div class="text-truncate text-muted small" th:title="${u.address}" th:text="${u.address ?: 'Chưa cập nhật'}"></div></td>
+                                <td class="text-center">
+                                    <span th:if="${u.quota > 0}" class="ws-volume" th:text="${u.quota} + ' m³'">16 m³</span>
+                                    <span th:unless="${u.quota > 0}" class="text-muted small">—</span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="ws-actions">
+                                        <a th:href="@{/admin/create-bill/{id}(id=${u.id})}" class="ws-icon-btn ws-icon-btn--primary" data-bs-toggle="tooltip" title="Ghi chỉ số tháng này" aria-label="Ghi chỉ số">
+                                            <i class="fas fa-pen-nib"></i>
+                                        </a>
+                                        <a th:href="@{/admin/users/edit/{id}(id=${u.id})}" class="ws-icon-btn ws-icon-btn--warning" data-bs-toggle="tooltip" title="Chỉnh sửa thông tin" aria-label="Chỉnh sửa">
+                                            <i class="fas fa-user-pen"></i>
+                                        </a>
+                                        <a th:href="@{/admin/users/delete/{id}(id=${u.id})}" class="ws-icon-btn ws-icon-btn--danger"
+                                           data-confirm-title="Xóa hộ dùng nước?"
+                                           th:attr="data-confirm=${'Bạn sắp xóa khách hàng ' + u.fullName + '. Mọi hóa đơn liên quan cũng sẽ bị xóa và không thể hoàn tác.'}"
+                                           data-confirm-ok="Xóa khách hàng" data-bs-toggle="tooltip" title="Xóa tài khoản" aria-label="Xóa tài khoản">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4" data-reveal style="--d: 1">
+            <div class="ws-card h-100 d-flex flex-column">
+                <div class="ws-card-header">
+                    <h2 class="ws-card-title">
+                        <span class="ws-title-icon ws-title-icon--warning"><i class="fas fa-clock-rotate-left"></i></span>
+                        Hóa đơn vừa lập
+                    </h2>
+                    <a th:href="@{/admin/bills}" class="ws-card-link">Tất cả <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="ws-card-body py-2">
+                    <div th:if="${#lists.isEmpty(bills)}" class="ws-empty py-4">
+                        <span class="ws-empty-icon"><i class="fas fa-file-invoice"></i></span>
+                        <p>Chưa có hóa đơn nào được lập.</p>
+                    </div>
+                    <div th:each="b, it : ${bills}" class="d-flex align-items-center gap-3 py-3" th:classappend="${!it.last} ? 'border-bottom' : ''">
+                        <span class="ws-stat-icon" th:classappend="${b.paid ? 'ws-stat-icon--green' : 'ws-stat-icon--amber'}" style="width: 42px; height: 42px; border-radius: 12px; font-size: .95rem;">
+                            <i class="fas" th:classappend="${b.paid ? 'fa-check' : 'fa-droplet'}"></i>
+                        </span>
+                        <div class="flex-grow-1" style="min-width: 0;">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div class="ws-cell-title text-truncate" th:text="${b.fullName}">Tên KH</div>
+                                <span class="ws-id flex-shrink-0" th:text="'T' + ${b.month} + '/' + ${b.year}"></span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center gap-2 mt-1">
+                                <span class="ws-money" th:classappend="${b.paid ? 'ws-money--paid' : ''}" th:text="${#numbers.formatDecimal(b.totalMoney, 0, 'POINT', 0, 'COMMA')} + ' đ'"></span>
+                                <span class="small text-muted" th:text="${#numbers.formatDecimal(b.newIndex - b.oldIndex, 0, 'POINT', 0, 'COMMA')} + ' m³'"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</body>
+</html>

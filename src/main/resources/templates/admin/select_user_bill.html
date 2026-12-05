@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/admin_layout}">
+<head>
+    <title>Chọn hộ ghi chỉ số - Quản trị WaterSys</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <div class="ws-page-header" data-reveal>
+        <div>
+            <div class="ws-eyebrow"><i class="fas fa-hand-pointer"></i> Ghi chỉ số nước</div>
+            <h1 class="ws-page-title">Chọn hộ dùng nước</h1>
+            <p class="ws-page-subtitle">Tìm và chọn hộ cần ghi chỉ số đồng hồ để lập hóa đơn kỳ mới.</p>
+        </div>
+        <div class="ws-page-actions">
+            <a th:href="@{/admin/bills}" class="btn btn-light"><i class="fas fa-xmark me-2"></i>Hủy thao tác</a>
+        </div>
+    </div>
+
+    <div class="ws-card mb-4" data-reveal>
+        <div class="ws-card-body py-3">
+            <ol class="ws-stepper" aria-label="Các bước lập hóa đơn">
+                <li class="is-active">Chọn hộ dùng nước</li>
+                <li>Nhập chỉ số đồng hồ</li>
+                <li>Hệ thống tính tiền</li>
+                <li>Thu tiền &amp; in hóa đơn</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="ws-card mb-4" data-reveal>
+        <div class="ws-toolbar">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-7 col-lg-6">
+                    <div class="ws-input">
+                        <i class="fas fa-search"></i>
+                        <input type="search" id="searchInput" class="form-control form-control-lg" placeholder="Gõ tên, tài khoản, mã hoặc địa chỉ (không dấu cũng được)..."
+                               autocomplete="off" data-search-target="#customerGrid" autofocus aria-label="Tìm hộ dùng nước">
+                    </div>
+                </div>
+                <div class="col-md-5 col-lg-6 text-md-end text-muted small fw-semibold">
+                    <i class="fas fa-bolt me-1 text-warning"></i> Đang hiển thị <b class="text-ink" data-filter-count="#customerGrid" th:text="${#lists.size(users.?[role != 'ADMIN'])}">0</b> hộ · lọc tức thì
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(users)}" class="ws-card">
+        <div class="ws-empty">
+            <span class="ws-empty-icon"><i class="fas fa-users-slash"></i></span>
+            <h5>Không có dữ liệu</h5>
+            <p>Hệ thống chưa có khách hàng nào để ghi nước.</p>
+            <a th:href="@{/admin/users/add}" class="btn btn-primary mt-3"><i class="fas fa-user-plus me-2"></i>Thêm khách hàng</a>
+        </div>
+    </div>
+
+    <div id="customerGrid">
+        <div class="ws-person-grid" data-reveal-stagger>
+            <div th:each="u : ${users}" th:if="${u.role != 'ADMIN'}" data-item
+                 th:attr="data-search=${(u.fullName ?: '') + ' ' + u.username + ' #' + u.id + ' ' + (u.address ?: '')}">
+                <div class="ws-person-card">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="ws-avatar" th:attr="data-name=${u.fullName}"><i class="fas fa-user"></i></span>
+                        <div style="min-width: 0;">
+                            <div class="ws-cell-title text-truncate user-name" th:text="${u.fullName}">Tên Khách Hàng</div>
+                            <div class="ws-cell-sub">
+                                <span class="ws-id" th:text="'#' + ${u.id}">#1</span>
+                                <span class="ws-handle"><i class="fas fa-at"></i><span th:text="${u.username}">username</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <address><i class="fas fa-location-dot"></i><span th:text="${u.address ?: 'Chưa cập nhật địa chỉ lắp đặt'}">Địa chỉ</span></address>
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <span th:if="${u.quota > 0}" class="ws-volume"><i class="fas fa-file-contract"></i><span th:text="'Định mức ' + ${u.quota} + ' m³'"></span></span>
+                        <span th:unless="${u.quota > 0}" class="ws-status">Không định mức</span>
+                    </div>
+                    <a th:href="@{/admin/create-bill/{id}(id=${u.id})}" class="btn btn-success w-100">
+                        <i class="fas fa-pen-nib me-2"></i>Ghi chỉ số nước
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div data-filter-empty class="ws-filter-empty">
+            <div class="ws-card ws-empty py-4">
+                <span class="ws-empty-icon"><i class="fas fa-magnifying-glass-minus"></i></span>
+                <h5>Không tìm thấy hộ phù hợp!</h5>
+                <p>Kiểm tra lại tên, tài khoản hoặc địa chỉ.</p>
+            </div>
+        </div>
+    </div>
+
+</section>
+</body>
+</html>

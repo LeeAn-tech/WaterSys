@@ -1,40 +1,66 @@
-<nav th:fragment="header" class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
-    <div class="container">
-        <a class="navbar-brand" href="/"><i class="fas fa-faucet me-2"></i>WATER SYS</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto align-items-center">
-                
-                <li class="nav-item" sec:authorize="hasAuthority('ADMIN')">
-                    <a class="nav-link fw-bold text-warning" href="/admin/dashboard">
-                        <i class="fas fa-user-shield me-1"></i>TRANG QUẢN TRỊ
-                    </a>
-                </li>
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
 
-                <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
-                    <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown">
-                        <i class="fas fa-user-circle me-1"></i>
-                        Xin chào, <span sec:authentication="name">User</span>
+    <!-- Lưu ý: cần nạp /css/watersys.css ở trang sử dụng fragment này -->
+    <nav th:fragment="header" class="navbar navbar-expand-lg ws-card mb-4"
+         style="position: relative; z-index: 1050; padding: 12px 20px;">
+
+        <div class="container-fluid px-0">
+
+            <a sec:authorize="!isAuthenticated()" class="ws-brand" th:href="@{/}">
+                <img class="ws-brand-mark" th:src="@{/images/logo-mark.svg}" alt="Logo WaterSys">
+                <span class="ws-brand-text">
+                    <span class="ws-brand-name">Water<span>Sys</span></span>
+                    <span class="ws-brand-sub">Công ty Cổ phần Cấp nước</span>
+                </span>
+            </a>
+
+            <button sec:authorize="isAuthenticated()" type="button" id="sidebarCollapse" class="ws-topbar-toggle" aria-label="Mở menu">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div class="ms-auto d-flex align-items-center gap-2">
+
+                <th:block sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/login}" class="btn btn-light">
+                        <i class="fas fa-right-to-bracket me-2"></i>Đăng nhập
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
+                    <a th:href="@{/register}" class="btn btn-primary">
+                        <i class="fas fa-user-plus me-2"></i>Mở tài khoản
+                    </a>
+                </th:block>
+
+                <div class="dropdown" sec:authorize="isAuthenticated()">
+                    <a class="ws-user-toggle dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="ws-avatar ws-avatar--sm ws-avatar--brand"><i class="fas fa-user"></i></span>
+                        <span class="ws-user-meta d-none d-md-flex"><b sec:authentication="name">Tài khoản</b></span>
+                        <i class="fas fa-chevron-down d-none d-md-inline"></i>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end mt-2" style="min-width: 220px;">
+                        <li sec:authorize="hasRole('ADMIN')">
+                            <a class="dropdown-item" th:href="@{/admin/profile}">
+                                <i class="fas fa-user-shield"></i> Hồ sơ quản trị
+                            </a>
+                        </li>
+                        <li sec:authorize="hasRole('USER')">
+                            <a class="dropdown-item" th:href="@{/user/profile}">
+                                <i class="fas fa-id-card"></i> Thông tin cá nhân
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
                         <li>
-                            <form th:action="@{/logout}" method="post" class="m-0">
-                                <button class="dropdown-item text-danger"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</button>
-                            </form>
+                            <a class="dropdown-item text-danger fw-semibold" th:href="@{/logout}">
+                                <i class="fas fa-arrow-right-from-bracket"></i> Đăng xuất an toàn
+                            </a>
                         </li>
                     </ul>
-                </li>
+                </div>
 
-                <li class="nav-item" sec:authorize="!isAuthenticated()">
-                    <a class="btn btn-light text-primary fw-bold me-2" href="/login">Đăng nhập</a>
-                </li>
-                <li class="nav-item" sec:authorize="!isAuthenticated()">
-                    <a class="btn btn-outline-light" href="/register">Đăng ký</a>
-                </li>
-            </ul>
+            </div>
         </div>
-    </div>
-</nav>
+    </nav>
+
+</body>
+</html>
